@@ -1,6 +1,9 @@
 'use client';
 
-import { FC, useEffect, useId, useMemo, useRef } from 'react';
+import { FC, useEffect, useId, useMemo, useRef, useSyncExternalStore } from 'react';
+
+const noopSubscribe = () => () => {};
+const CLIENT_PAGE_SEED = typeof window !== 'undefined' ? Math.floor(Math.random() * 900000) + 100000 : 0;
 
 function mulberry32(a: number): () => number {
 	return function () {
@@ -287,20 +290,20 @@ const RX0 = (VIEW_SIZE - SPAN) / 2;
 const RY0 = (VIEW_SIZE - SPAN) / 2;
 
 function buildDualTraceGeometry(seed: number) {
-	const slant = 0.16;
-	const glitchAmt = 0.56;
-	const abstractAmt = 0.36;
-	const sliceCount = 10;
-	const gridRes = 64;
 	const rng = mulberry32(seed * 89 + 17);
+	const slant = 0.13 + rng() * 0.06;
+	const glitchAmt = 0.38 + rng() * 0.34;
+	const abstractAmt = 0.22 + rng() * 0.32;
+	const sliceCount = 8 + Math.floor(rng() * 6);
+	const gridRes = 64;
 
-	const warpFreq = 2.8 + rng() * 1.8;
+	const warpFreq = 2.4 + rng() * 2.4;
 	const warpPhase = rng() * Math.PI * 2;
 	const fieldSmooth = new Float32Array(gridRes * gridRes);
 
 	for (let j = 0; j < gridRes; j++) {
 		const v = (j / (gridRes - 1)) * 2 - 1;
-		const waveWarp = Math.sin(v * warpFreq * Math.PI + warpPhase) * 0.042 * abstractAmt;
+		const waveWarp = Math.sin(v * warpFreq * Math.PI + warpPhase) * 0.045 * abstractAmt;
 		for (let i = 0; i < gridRes; i++) {
 			const u = (i / (gridRes - 1)) * 2 - 1;
 			fieldSmooth[j * gridRes + i] = evalRheinklangRSdf(u - waveWarp, v, slant);
@@ -383,6 +386,9 @@ function buildDualTraceGeometry(seed: number) {
 		faultMarks += `M${fxA.toFixed(1)},${s.yTop.toFixed(1)}L${fxB.toFixed(1)},${s.yTop.toFixed(1)}`;
 	}
 
+	const ghostSignX = rng() > 0.35 ? 1 : -1;
+	const ghostSignY = rng() > 0.35 ? 1 : -1;
+
 	return {
 		mainEdge,
 		innerEdge,
@@ -390,8 +396,8 @@ function buildDualTraceGeometry(seed: number) {
 		staticRects,
 		activeStrata,
 		faultMarks,
-		baseGhostDx: 13.5,
-		baseGhostDy: 5.5,
+		baseGhostDx: ghostSignX * (10 + rng() * 8),
+		baseGhostDy: ghostSignY * (3.5 + rng() * 4.5),
 	};
 }
 
@@ -400,6 +406,7 @@ export interface DualTraceArtworkProps {
 	variant?: 'dark' | 'light' | 'petrol';
 	animate?: boolean;
 	seed?: number;
+	randomize?: boolean;
 }
 
 /**
@@ -411,14 +418,26 @@ export const DualTraceArtwork: FC<DualTraceArtworkProps> = ({
 	variant = 'dark',
 	animate = true,
 	seed = 20271,
+	randomize = true,
 }) => {
 	const uid = useId().replace(/:/g, '');
-	const geom = useMemo(() => buildDualTraceGeometry(seed), [seed]);
+	const activeSeed = useSyncExternalStore(
+		noopSubscribe,
+		() => (randomize ? (CLIENT_PAGE_SEED ^ seed) >>> 0 : seed),
+		() => seed
+	);
+
+	const geom = useMemo(() => buildDualTraceGeometry(activeSeed), [activeSeed]);
 
 	const svgRef = useRef<SVGSVGElement | null>(null);
 	const staticGhostRef = useRef<SVGUseElement | null>(null);
 	const mainSliceRefs = useRef<(SVGUseElement | null)[]>([]);
 	const ghostSliceRefs = useRef<(SVGUseElement | null)[]>([]);
+
+	useEffect(() => {
+		mainSliceRefs.current.length = geom.activeStrata.length;
+		ghostSliceRefs.current.length = geom.activeStrata.length;
+	}, [geom.activeStrata.length]);
 
 	useEffect(() => {
 		if (!animate || typeof window === 'undefined') return;

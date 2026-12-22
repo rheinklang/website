@@ -227,6 +227,7 @@ const FestivalYearPage: NextPage<Awaited<ReturnType<typeof getStaticProps>>['pro
 										<PrismCascadeArtwork
 											variant="petrol"
 											animate
+											seed={Number(year) || 2027}
 											className="w-44 h-44 min-[375px]:w-56 min-[375px]:h-56"
 										/>
 									</div>
