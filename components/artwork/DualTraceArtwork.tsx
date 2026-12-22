@@ -553,7 +553,7 @@ export const DualTraceArtwork: FC<DualTraceArtworkProps> = ({
 					}
 				: {
 						art: '#F4F4F4',
-						accent: '#E5A1B1',
+						accent: '#547276',
 						mid: '#547276',
 					};
 
