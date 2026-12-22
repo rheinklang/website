@@ -6,9 +6,10 @@ import { ContentProvider, getContextualContentProviderFetcher } from '../../../c
 import { ErrorBoundary } from '../../../components/utils/ErrorBoundary';
 import { keys } from '../../../utils/structs';
 import { getEventsByType, getUpcomingEvents } from '../../../api/events';
+import { getFestivalYears } from '../../../api/festival';
 import { ContentConstraint } from '../../../components/ContentConstraint';
 import { useTranslation } from '../../../hooks/useTranslation';
-import { StaticRoutes } from '../../../utils/routes';
+import { getEventHref, StaticRoutes } from '../../../utils/routes';
 import { Heading } from '../../../components/Heading';
 import { RecommendedContentHero } from '../../../components/RecommendedContentHero';
 import { parseCockpitDate } from '../../../utils/date';
@@ -19,10 +20,13 @@ import { BreadcrumbItem } from '../../../components/BreadcrumbItem';
 
 export const getStaticProps = async ({ params }: GetStaticPropsContext) => {
 	const category = params && params.category ? params.category : undefined;
-	const events = await getEventsByType(`${category}`);
-	const nextRelevantEvents = await getUpcomingEvents(1, {
-		type: category,
-	});
+	const [events, nextRelevantEvents, festivalYears] = await Promise.all([
+		getEventsByType(`${category}`),
+		getUpcomingEvents(1, {
+			type: category,
+		}),
+		getFestivalYears(),
+	]);
 
 	// Main provider information
 	const getContentProviderProps = getContextualContentProviderFetcher('eventCategory', {
@@ -48,6 +52,7 @@ export const getStaticProps = async ({ params }: GetStaticPropsContext) => {
 			pastEvents,
 			upcomingEvents,
 			nextRelevantEvent,
+			festivalYears,
 			contentProviderProps,
 		},
 	};
@@ -71,6 +76,7 @@ const EventsCategoryPage: NextPage<Awaited<ReturnType<typeof getStaticProps>>['p
 	upcomingEvents,
 	pastEvents,
 	nextRelevantEvent,
+	festivalYears,
 }) => {
 	const router = useRouter();
 	const translate = useTranslation(contentProviderProps.translations);
@@ -93,7 +99,7 @@ const EventsCategoryPage: NextPage<Awaited<ReturnType<typeof getStaticProps>>['p
 						<RecommendedContentHero
 							title={nextRelevantEvent.title}
 							text={[nextRelevantEvent.excerpt]}
-							link={`${StaticRoutes.EVENT_DETAIL}/${nextRelevantEvent.slug}`}
+							link={getEventHref(nextRelevantEvent, festivalYears)}
 							date={nextRelevantEvent.date}
 						/>
 					)}
@@ -110,6 +116,7 @@ const EventsCategoryPage: NextPage<Awaited<ReturnType<typeof getStaticProps>>['p
 										image={event.image!.path}
 										description={event.excerpt}
 										slug={event.slug}
+										href={getEventHref(event, festivalYears)}
 										isCanceled={event.isCanceled}
 										ticketingUrl={event.ticketingUrl}
 									/>
@@ -147,6 +154,7 @@ const EventsCategoryPage: NextPage<Awaited<ReturnType<typeof getStaticProps>>['p
 										image={event.image!.path}
 										description={event.excerpt}
 										slug={event.slug}
+										href={getEventHref(event, festivalYears)}
 										isCanceled={event.isCanceled}
 									/>
 								))}

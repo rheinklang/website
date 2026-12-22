@@ -1,12 +1,5 @@
-import {
-	ApolloClient,
-	ApolloLink,
-	DefaultOptions,
-	HttpLink,
-	InMemoryCache,
-	NormalizedCacheObject,
-} from '@apollo/client';
-import { print } from 'graphql/language/printer';
+import { ApolloClient, ApolloLink, CombinedGraphQLErrors, HttpLink, InMemoryCache } from '@apollo/client';
+import { print } from 'graphql';
 
 import { RetryLink } from '@apollo/client/link/retry';
 import { ErrorLink } from '@apollo/client/link/error';
@@ -16,15 +9,28 @@ if (!process.env.NEXT_PUBLIC_CMS_GRAPHQL_API_URL) {
 	throw new Error('CMS_GRAPHQL_API_URL environment variable is not defined');
 }
 
-let sharedApolloClientInstance: ApolloClient<NormalizedCacheObject> | undefined;
+declare module '@apollo/client' {
+	namespace ApolloClient {
+		namespace DeclareDefaultOptions {
+			interface WatchQuery {
+				errorPolicy: 'ignore';
+			}
+			interface Query {
+				errorPolicy: 'all';
+			}
+		}
+	}
+}
 
-const defaultOptions: DefaultOptions = {
+let sharedApolloClientInstance: ApolloClient | undefined;
+
+const defaultOptions: ApolloClient.DefaultOptions.Input = {
 	watchQuery: {
 		fetchPolicy: 'no-cache',
 		errorPolicy: 'ignore',
 	},
 	query: {
-		fetchPolicy: 'cache-first',
+		fetchPolicy: process.env.NODE_ENV === 'development' ? 'no-cache' : 'cache-first',
 		errorPolicy: 'all',
 	},
 };
@@ -50,33 +56,31 @@ export function createApolloClient() {
 
 	const retryLink = new RetryLink({
 		attempts: {
-			max: 2,
+			max: 5,
 			retryIf: (_error, _operation) => {
 				// TODO: Filter error types for retry
 				return true;
 			},
 		},
 		delay: {
-			initial: 300,
+			initial: 500,
 			max: 10 * 1000,
 			jitter: true,
 		},
 	});
 
-	const errorLink = new ErrorLink(({ graphQLErrors, networkError, operation, forward }) => {
-		if (graphQLErrors) {
-			for (let err of graphQLErrors) {
-				switch (err.extensions.code) {
+	const errorLink = new ErrorLink(({ error, operation, forward }) => {
+		if (CombinedGraphQLErrors.is(error)) {
+			for (const err of error.errors) {
+				switch (err.extensions?.code) {
 					case 'UNAUTHENTICATED':
 						break;
 					default:
 						return forward(operation);
 				}
 			}
-		}
-
-		if (networkError) {
-			logger.error(networkError, {
+		} else if (error) {
+			logger.error(error, {
 				level: 'error',
 				context: `${operation.operationName}`,
 				data: {
@@ -91,7 +95,9 @@ export function createApolloClient() {
 		ssrMode: typeof window === 'undefined',
 		link: ApolloLink.from([consoleDebugLink, errorLink, retryLink, connectionLink]),
 		cache: new InMemoryCache({}),
-		connectToDevTools: process.env.NODE_ENV !== 'production',
+		devtools: {
+			enabled: process.env.NODE_ENV !== 'production',
+		},
 	});
 }
 

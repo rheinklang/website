@@ -1,5 +1,5 @@
-import { ComponentProps, FC, forwardRef, Fragment } from 'react';
-import { Listbox, Transition } from '@headlessui/react';
+import { ComponentProps, forwardRef, Fragment, ReactElement } from 'react';
+import { Listbox, ListboxButton, ListboxOption, ListboxOptions, Transition } from '@headlessui/react';
 import { CheckIcon, ChevronUpDownIcon } from '@heroicons/react/24/outline';
 import classNames from 'classnames';
 import { ControllerFieldState } from 'react-hook-form';
@@ -17,7 +17,7 @@ export interface DropdownProps {
 	options?: DropdownOption[];
 	hookState?: ControllerFieldState;
 	onChange: (value: string | undefined) => void;
-	icon?: (props: ComponentProps<'svg'>) => JSX.Element;
+	icon?: (props: ComponentProps<'svg'>) => ReactElement;
 }
 
 export const Dropdown = forwardRef<HTMLInputElement, DropdownProps>(
@@ -30,7 +30,7 @@ export const Dropdown = forwardRef<HTMLInputElement, DropdownProps>(
 			<div>
 				<Listbox value={value} onChange={(val) => onChange(val)}>
 					<div className="relative w-full">
-						<Listbox.Button
+						<ListboxButton
 							className={classNames(
 								'w-full h-12 border-2 text-left border-gray-100 py-2 px-4 rounded-lg bg-gray-50 ring-sea-green-200 focus:outline-none focus:ring-2 focus:ring-offset-2',
 								{
@@ -50,27 +50,27 @@ export const Dropdown = forwardRef<HTMLInputElement, DropdownProps>(
 							<span className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
 								<Icon className="w-5 h-5 text-gray-300" aria-hidden="true" />
 							</span>
-						</Listbox.Button>
+						</ListboxButton>
 						<Transition
 							as={Fragment}
 							leave="transition ease-in duration-100"
 							leaveFrom="opacity-100"
 							leaveTo="opacity-0"
 						>
-							<Listbox.Options className="absolute z-10 w-full py-1 mt-1 overflow-auto text-base bg-white rounded-md shadow-lg max-h-60 ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
-								<Listbox.Option value={undefined} disabled={false}>
+							<ListboxOptions className="absolute z-10 w-full py-1 mt-1 overflow-auto text-base bg-white rounded-md shadow-lg max-h-60 ring-1 ring-black/5 focus:outline-none sm:text-sm">
+								<ListboxOption value={undefined} disabled={false}>
 									<span className="inline-block cursor-pointer select-none relative py-2 pl-10 pr-4 text-gray-300 italic">
 										Zurücksetzen
 									</span>
-								</Listbox.Option>
+								</ListboxOption>
 								{options.map((option) => (
-									<Listbox.Option
+									<ListboxOption
 										key={option.id}
 										value={option.id}
 										disabled={!!option.disabled}
-										className={({ active, disabled }) =>
+										className={({ focus, disabled }) =>
 											classNames(`cursor-pointer select-none relative py-2 pl-10 pr-4`, {
-												'text-sea-green-400': active,
+												'text-sea-green-400': focus,
 												'text-gray-400': disabled,
 											})
 										}
@@ -85,9 +85,9 @@ export const Dropdown = forwardRef<HTMLInputElement, DropdownProps>(
 												)}
 											</>
 										)}
-									</Listbox.Option>
+									</ListboxOption>
 								))}
-							</Listbox.Options>
+							</ListboxOptions>
 						</Transition>
 					</div>
 				</Listbox>

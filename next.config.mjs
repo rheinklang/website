@@ -1,4 +1,5 @@
-const { v5, validate } = require('uuid');
+import { v5, validate } from 'uuid';
+import withBundleAnalyzer from '@next/bundle-analyzer';
 
 const BUILD_ID_NAMESPACE = process.env.BUILD_ID_NAMESPACE;
 
@@ -10,6 +11,8 @@ if (!validate(BUILD_ID_NAMESPACE)) {
 	throw new Error('BUILD_ID_NAMESPACE is not a valid UUID');
 }
 
+const buildId = v5(`${Date.now()}`, BUILD_ID_NAMESPACE);
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
 	reactStrictMode: true,
@@ -18,6 +21,7 @@ const nextConfig = {
 	poweredByHeader: false,
 	trailingSlash: false,
 	// module settings
+	transpilePackages: ['@apollo/client', 'graphql'],
 	images: {
 		loader: 'custom',
 	},
@@ -26,26 +30,15 @@ const nextConfig = {
 	distDir: 'build',
 	experimental: {
 		largePageDataBytes: 256 * 100000, // 256kb
+		cpus: 2,
+		staticGenerationMaxConcurrency: 2,
 	},
-	generateBuildId: async () => {
-		return v5(`${Date.now()}`, BUILD_ID_NAMESPACE);
+	env: {
+		CONFIG_BUILD_ID: buildId,
 	},
-	// customizations on build level
-	webpack: (config, { webpack, buildId }) => {
-		// inject build-id to render inside the app
-		config.plugins.push(
-			new webpack.DefinePlugin({
-				'process.env.CONFIG_BUILD_ID': JSON.stringify(buildId),
-			})
-		);
-
-		// pass back modified config
-		return config;
-	},
+	generateBuildId: async () => buildId,
 };
 
-const withBundleAnalyzer = require('@next/bundle-analyzer')({
+export default withBundleAnalyzer({
 	enabled: process.env.ANALYZE === 'true',
-});
-
-module.exports = withBundleAnalyzer(nextConfig);
+})(nextConfig);

@@ -1,41 +1,41 @@
-import classNames from 'classnames';
 import type { NextPage } from 'next';
 import { useRouter } from 'next/router';
-import { getAllEventSlugs, getEventOverview } from '../../api/events';
+import { getAllEvents } from '../../api/events';
 import { ContentConstraint } from '../../components/ContentConstraint';
-import { EventCategoryCard } from '../../components/EventCategoryCard';
+import { ContentHeader } from '../../components/ContentHeader';
+import { EventTeaser } from '../../components/EventTeaser';
+import { Heading } from '../../components/Heading';
 import { PageLayout } from '../../components/layouts/PageLayout';
 import { ContentProvider, getContextualContentProviderFetcher } from '../../components/utils/ContentProvider';
 import { ErrorBoundary } from '../../components/utils/ErrorBoundary';
-import { StaticRoutes } from '../../utils/routes';
+import { useTranslation } from '../../hooks/useTranslation';
+import { parseCockpitDate } from '../../utils/date';
 
 export async function getStaticProps() {
 	const getContentProviderProps = getContextualContentProviderFetcher('eventsOverview');
 	const contentProviderProps = await getContentProviderProps();
-	const allEventSlugs = await getAllEventSlugs();
-	const eventOverviews = await getEventOverview();
+	const events = await getAllEvents();
+	const now = new Date();
+
+	const upcomingEvents = events.filter((ev) => parseCockpitDate(ev.endDate || ev.date) >= now);
+	const pastEvents = events.filter((ev) => parseCockpitDate(ev.endDate || ev.date) < now);
 
 	return {
 		props: {
-			allEventSlugs,
-			eventOverviews,
+			upcomingEvents,
+			pastEvents,
 			contentProviderProps,
 		},
 	};
 }
 
-const transforms: Record<number, string> = {
-	0: 'lg:col-span-full lg:scale-105 lg:-rotate-3 lg:hover:scale-125 lg:hover:rotate-3',
-	1: 'lg:col-span-2 lg:translate-y-24 lg:-translate-x-24 lg:scale-125 lg:rotate-6 lg:hover:scale-150 lg:hover:-rotate-6',
-	2: 'lg:col-span-3 lg:translate-x-28 lg:-translate-y-20 lg:rotate-3 hover:scale-110 lg:hover:-translate-y-14 lg:hover:-rotate-3',
-	3: 'lg:col-span-2 lg:translate-x-24 lg:translate-y-12 lg:-rotate-1 hover:scale-125 lg:hover:translate-y-14 lg:hover:rotate-3',
-};
-
 const EventsPage: NextPage<Awaited<ReturnType<typeof getStaticProps>>['props']> = ({
-	eventOverviews,
+	upcomingEvents,
+	pastEvents,
 	contentProviderProps,
 }) => {
 	const router = useRouter();
+	const translate = useTranslation(contentProviderProps.translations);
 
 	return (
 		<ErrorBoundary route={router.asPath}>
@@ -45,41 +45,63 @@ const EventsPage: NextPage<Awaited<ReturnType<typeof getStaticProps>>['props']> 
 					cta={contentProviderProps.headerConfiguration.cta}
 					festivalRedirect={contentProviderProps.headerConfiguration.festivalRedirect}
 				>
-					<div className="bg-black text-white border-t border-b border-gray-800">
-						<ContentConstraint useCustomYSpace className="py-12 lg:pt-24 lg:pb-12">
-							<div className="relative mx-auto max-w-3xl gap-8 lg:grid lg:grid-flow-col lg:grid-rows-3 lg:grid-cols-4">
-								{eventOverviews.map(({ category, image, title }, index) => (
-									<EventCategoryCard
-										key={`${category}-${index}`}
-										title={title}
-										href={`${StaticRoutes.EVENT_CATEGORY}/${category}`}
-										image={image.path}
-										className={classNames(transforms[index], 'mb-12 lg:mb-0')}
+					<ContentHeader title={translate('navigation.events.title')} />
+
+					{upcomingEvents.length > 0 ? (
+						<ContentConstraint>
+							<div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8 pb-8">
+								{upcomingEvents.map((event) => (
+									<EventTeaser
+										key={event._id}
+										slug={event.slug}
+										href={event.href}
+										title={event.title}
+										category={event.type || undefined}
+										date={event.date}
+										endDate={event.endDate}
+										description={event.excerpt}
+										image={event.imagePath}
+										isCanceled={event.isCanceled}
+										ticketingUrl={event.ticketingUrl}
 									/>
 								))}
-								{/* <EventCategoryCard
-									title="Rheinklang Festival"
-									href="#"
-									className="col-span-4 scale-105 -rotate-3 hover:scale-125 hover:rotate-3"
-								/>
-								<EventCategoryCard
-									title="Showcases"
-									href="#"
-									className=" col-span-2 translate-y-24 -translate-x-24 scale-125 rotate-6 hover:scale-150 hover:-rotate-6"
-								/>
-								<EventCategoryCard
-									title="Kooperationen"
-									href="#"
-									className="col-span-3 translate-x-28 -translate-y-20 rotate-3 hover:scale-110 hover:-translate-y-14 hover:-rotate-3"
-								/>
-								<EventCategoryCard
-									title="DayDances"
-									href="#"
-									className="col-span-2 translate-x-24 translate-y-12 -rotate-1 hover:scale-125 hover:translate-y-14 hover:rotate-3"
-								/> */}
 							</div>
 						</ContentConstraint>
-					</div>
+					) : (
+						<ContentConstraint>
+							<div className="text-center sm:text-left py-16">
+								<Heading level="4" className="text-gray-600">
+									{translate('events.category.noPendingEventsInCategoryTitle')}
+								</Heading>
+							</div>
+						</ContentConstraint>
+					)}
+
+					{pastEvents.length > 0 && (
+						<div className="bg-gray-100">
+							<ContentConstraint useCustomYSpace className="py-16 lg:py-24 border-b border-gray-800">
+								<Heading level="2" className="text-center mb-12">
+									Vergangene Events
+								</Heading>
+								<div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+									{pastEvents.map((event) => (
+										<EventTeaser
+											key={event._id}
+											slug={event.slug}
+											href={event.href}
+											title={event.title}
+											category={event.type || undefined}
+											date={event.date}
+											endDate={event.endDate}
+											description={event.excerpt}
+											image={event.imagePath}
+											isCanceled={event.isCanceled}
+										/>
+									))}
+								</div>
+							</ContentConstraint>
+						</div>
+					)}
 				</PageLayout>
 			</ContentProvider>
 		</ErrorBoundary>

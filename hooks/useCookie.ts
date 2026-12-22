@@ -1,5 +1,7 @@
-import Cookie, { CookieAttributes } from 'js-cookie';
+import Cookie from 'js-cookie';
 import { useCallback, useState } from 'react';
+
+type CookieAttributes = Cookies.CookieAttributes;
 
 export const useCookie = <T extends any | undefined = any>(
 	selector: string,

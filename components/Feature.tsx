@@ -19,7 +19,7 @@ export const Feature: FC<FeatureProps> = ({ text, title, icon, href }) => {
 	return (
 		<div className="block w-full shrink-0 basis-full">
 			<div className="p-4">
-				<div className="flex border-2 rounded-lg border-gray-200 border-opacity-50 p-8 sm:flex-row flex-col h-full">
+				<div className="flex border-2 rounded-lg border-gray-200/50 p-8 sm:flex-row flex-col h-full">
 					<div className="w-16 h-16 sm:mr-8 sm:mb-0 mb-4 inline-flex items-center justify-center rounded-full bg-sea-green-100 text-sea-green-500 flex-shrink-0">
 						<Icon className="w-8 h-8" />
 					</div>

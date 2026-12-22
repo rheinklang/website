@@ -3,8 +3,8 @@
 ## Getting Started
 
 ```bash
-npm run graphql:dev
-npm run dev
+pnpm run graphql:watch
+pnpm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to view the page.

@@ -9,7 +9,7 @@ import {
 import { nonNullish } from '../utils/filter';
 
 export const getRegistrationFormSlugs = async () => {
-	const results = await client.query<GetAllRegistrationFormSlugsQuery>({
+	const results = await client.query({
 		query: GetAllRegistrationFormSlugsDocument,
 	});
 
@@ -24,7 +24,7 @@ export const getRegistrationFormSlugs = async () => {
 };
 
 export const getRegistrationFormDataBySlug = async (slug: string) => {
-	const results = await client.query<GetRegistrationFormUniqueQuery>({
+	const results = await client.query({
 		query: GetRegistrationFormUniqueDocument,
 		variables: {
 			filter: {
@@ -33,11 +33,11 @@ export const getRegistrationFormDataBySlug = async (slug: string) => {
 		},
 	});
 
-	return results.data.registrationFormsCollection.filter(nonNullish)[0];
+	return results.data!.registrationFormsCollection.filter(nonNullish)[0];
 };
 
 export const getRegistrationVerificationCodeById = async (id: string) => {
-	const results = await client.query<GetRegistrationFormVerificationCodeForIdQuery>({
+	const results = await client.query({
 		query: GetRegistrationFormUniqueDocument,
 		variables: {
 			filter: {

@@ -1,7 +1,7 @@
-import { ApolloQueryResult } from '@apollo/client';
+import type { ApolloClient } from '@apollo/client';
 import { TranslationsQuery } from '../compiled/collection';
 
-export function transformTranslationsIntoObject(queryResult: ApolloQueryResult<TranslationsQuery | undefined>) {
+export function transformTranslationsIntoObject(queryResult: ApolloClient.QueryResult<TranslationsQuery | undefined>) {
 	if (!queryResult || !queryResult.data) {
 		return {};
 	}

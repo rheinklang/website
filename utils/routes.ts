@@ -3,7 +3,6 @@ export enum StaticRoutes {
 	EVENTS = '/events',
 	EVENT_DETAIL = '/events/detail',
 	EVENT_CATEGORY = '/events/category',
-	EVENT_TIMELINE = '/events/timeline',
 	FESTIVALS = '/events/festival',
 	DAYDANCES = '/events/daydance',
 	COOPERATIONS = '/events/cooperation',
@@ -36,4 +35,21 @@ export enum StaticExternalUrls {
 	SOUNDCLOUD = 'https://soundcloud.com/rhnklng',
 	GITHUB = 'https://github.com/rheinklang',
 	UPPTIME = 'https://status.rheinklang.events',
+}
+
+export function getEventHref(
+	event: { slug: string; type?: string | null; date?: string | null },
+	festivalYears?: string[]
+): string {
+	if (event.type === 'festival') {
+		const yearFromSlug = event.slug.match(/(\d{4})$/)?.[1];
+		const yearFromDate = event.date?.slice(0, 4);
+		const year = yearFromSlug || yearFromDate;
+
+		if (year && (!festivalYears || festivalYears.includes(year))) {
+			return `${StaticRoutes.FESTIVAL_YEAR}/${year}`;
+		}
+	}
+
+	return `${StaticRoutes.EVENT_DETAIL}/${event.slug}`;
 }

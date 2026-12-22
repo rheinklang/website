@@ -49,22 +49,21 @@ export const MainNavigationItemExpansion: FC<MainNavigationItemExpansionProps> =
 
 						return (
 							<li key={title}>
-								<Link legacyBehavior href={href}>
-									<a
-										tabIndex={isVisible ? 0 : -1}
-										className={classNames(
-											'transition-colors flex align-center whitespace-nowrap py-4 px-8 align-center',
-											'lg:text-black lg:hover:text-sea-green-400',
-											{
-												'text-gray-100': router.asPath !== href,
-												'text-sea-green-400': router.asPath === href,
-											}
-										)}
-										onClick={() => handleClose && handleClose()}
-									>
-										{Icon && <Icon className="mr-4 h-5 align-text-top" />}
-										{title}
-									</a>
+								<Link
+									href={href}
+									tabIndex={isVisible ? 0 : -1}
+									className={classNames(
+										'transition-colors flex align-center whitespace-nowrap py-4 px-8 align-center',
+										'lg:text-black lg:hover:text-sea-green-400',
+										{
+											'text-gray-100': router.asPath !== href,
+											'text-sea-green-400': router.asPath === href,
+										}
+									)}
+									onClick={() => handleClose && handleClose()}
+								>
+									{Icon && <Icon className="mr-4 h-5 align-text-top" />}
+									{title}
 								</Link>
 							</li>
 						);

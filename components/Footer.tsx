@@ -55,10 +55,6 @@ export const Footer: FC<FooterProps> = ({ isDarkOnly }) => {
 										href: StaticRoutes.LIVESTREAM,
 										children: translate('navigation.events.livestream'),
 									},
-									{
-										href: StaticRoutes.EVENT_TIMELINE,
-										children: translate('navigation.events.timeline'),
-									},
 								]}
 							/>
 							<FooterNavigation

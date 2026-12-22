@@ -13,41 +13,41 @@ import {
 } from '../graphql';
 
 export const getHomePage = async () => {
-	const result = await client.query<HomePageQuery>({
+	const result = await client.query({
 		query: HomePageDocument,
 	});
 
-	return result.data.homePageSingleton;
+	return result.data!.homePageSingleton;
 };
 
 export const getBlogPage = async () => {
-	const result = await client.query<BlogPageQuery>({
+	const result = await client.query({
 		query: BlogPageDocument,
 	});
 
-	return result.data.blogPageSingleton;
+	return result.data!.blogPageSingleton;
 };
 
 export const getPortraitPage = async () => {
-	const result = await client.query<PortraitPageQuery>({
+	const result = await client.query({
 		query: PortraitPageDocument,
 	});
 
-	return result.data.portraitPageSingleton;
+	return result.data!.portraitPageSingleton;
 };
 
 export const getPartnerPage = async () => {
-	const result = await client.query<PartnerPageQuery>({
+	const result = await client.query({
 		query: PartnerPageDocument,
 	});
 
-	return result.data.partnerPageSingleton;
+	return result.data!.partnerPageSingleton;
 };
 
 export const getDiscordPage = async () => {
-	const result = await client.query<DiscordPageQuery>({
+	const result = await client.query({
 		query: DiscordPageDocument,
 	});
 
-	return result.data.discordPageSingleton;
+	return result.data!.discordPageSingleton;
 };
