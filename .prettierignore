@@ -3,3 +3,5 @@ package-lock.json
 .next
 build
 out
+.devenv
+.direnv
