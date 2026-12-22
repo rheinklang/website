@@ -49,3 +49,9 @@ styleguide
 
 # service-worker (generated)
 public/sw.js
+
+# devenv / direnv
+.devenv*
+devenv.local.nix
+devenv.local.yaml
+.direnv
