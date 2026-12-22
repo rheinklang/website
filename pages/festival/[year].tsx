@@ -14,6 +14,8 @@ import { ContentConstraint } from '../../components/ContentConstraint';
 import { Heading } from '../../components/Heading';
 import { Breadcrumb } from '../../components/Breadcrumb';
 import { BreadcrumbItem } from '../../components/BreadcrumbItem';
+import { CrosshairFrame } from '../../components/CrosshairFrame';
+import { PrismCascadeArtwork } from '../../components/artwork/PrismCascadeArtwork';
 import { getFestivalByYear, getFestivalYears } from '../../api/festival';
 import { Richtext } from '../../components/Richtext';
 import { nonNullish } from '../../utils/filter';
@@ -43,7 +45,6 @@ const getLineup = (timetable: FestivalDetail['timetable']): LineupEntry[] =>
 export const getStaticProps = async ({ params }: GetStaticPropsContext) => {
 	const year = params && params.year ? `${params.year}` : undefined;
 
-	// data aggregation
 	const allFestivalYears = await getFestivalYears();
 	const festival = await getFestivalByYear(year!);
 	const lineup = getLineup(festival.timetable);
@@ -54,7 +55,6 @@ export const getStaticProps = async ({ params }: GetStaticPropsContext) => {
 
 	const nextEvents = await getUpcomingEvents(3, {});
 
-	// Main provider information
 	const getContentProviderProps = getContextualContentProviderFetcher('festival', {
 		year,
 		artists: artistsSeoString,
@@ -63,20 +63,9 @@ export const getStaticProps = async ({ params }: GetStaticPropsContext) => {
 	});
 	const contentProviderProps = await getContentProviderProps();
 
-	// Aggregation of partial content
 	const sponsors = Array.from(festival.sponsors || [])
 		.filter(nonNullish)
 		.sort((entry) => (entry.type === PartnerType.Mainsponsor ? -1 : 1));
-
-	// const pastEvents = events.filter((ev) => (parseCockpitDate(ev.date) < new Date() ? true : false));
-	// const upcomingEvents = events.filter((ev) => (parseCockpitDate(ev.date) < new Date() ? false : true));
-
-	// const maybeNextRelevantEvent = nextRelevantEvents.length > 0 ? nextRelevantEvents[0] : undefined;
-	// const nextRelevantEvent =
-	// 	maybeNextRelevantEvent &&
-	// 	parseCockpitDate(maybeNextRelevantEvent.endDate || maybeNextRelevantEvent.date) > new Date()
-	// 		? maybeNextRelevantEvent
-	// 		: null;
 
 	return {
 		props: {
@@ -84,9 +73,6 @@ export const getStaticProps = async ({ params }: GetStaticPropsContext) => {
 			lineup,
 			lineupDay2,
 			sponsors,
-			// events,
-			// pastEvents,
-			// upcomingEvents,
 			allFestivalYears,
 			nextEvents,
 			contentProviderProps,
@@ -106,15 +92,47 @@ export const getStaticPaths: GetStaticPaths = async () => {
 	};
 };
 
-const LineupList: FC<{ entries: LineupEntry[] }> = ({ entries }) => (
-	<ol data-nosnippet className="flex flex-col flex-wrap gap-3">
-		{entries.map((entry) => (
-			<li key={entry.playtime} className="flex flex-row gap-2 align-center items-center">
-				<p className="grow-0 w-[80px] md:w-[120px]">{entry.playtime}</p>
-				<Heading level="4" className="text-lg flex-grow">
-					{entry.artist}{' '}
-					{entry.labels && <small className="font-normal block md:inline">({entry.labels})</small>}
-				</Heading>
+const LineupList: FC<{ entries: LineupEntry[]; polarity?: 'fr' | 'sa' }> = ({ entries, polarity = 'sa' }) => (
+	<ol
+		data-nosnippet
+		className={classNames('divide-y divide-dashed font-mono', {
+			'divide-sea-green-500/30': polarity === 'fr',
+			'divide-paper/20': polarity === 'sa',
+		})}
+	>
+		{entries.map((entry, idx) => (
+			<li
+				key={`${entry.playtime}-${idx}`}
+				className="flex flex-row items-baseline justify-between gap-3 sm:gap-4 py-3.5"
+			>
+				<div className="min-w-0">
+					<p
+						className={classNames('text-sm md:text-base font-bold uppercase tracking-wide break-words', {
+							'text-obsidian': polarity === 'fr',
+							'text-paper': polarity === 'sa',
+						})}
+					>
+						{entry.artist}
+					</p>
+					{entry.labels && (
+						<p
+							className={classNames('text-[11px] uppercase tracking-[0.08em] mt-0.5 break-words', {
+								'text-sea-green-500/80': polarity === 'fr',
+								'text-paper/65': polarity === 'sa',
+							})}
+						>
+							{entry.labels}
+						</p>
+					)}
+				</div>
+				<span
+					className={classNames('shrink-0 text-xs md:text-sm font-bold tabular-nums tracking-[0.06em]', {
+						'text-sea-green-500': polarity === 'fr',
+						'text-slightly-rose-400': polarity === 'sa',
+					})}
+				>
+					{entry.playtime}
+				</span>
 			</li>
 		))}
 	</ol>
@@ -139,7 +157,7 @@ const FestivalYearPage: NextPage<Awaited<ReturnType<typeof getStaticProps>>['pro
 			<ContentProvider {...contentProviderProps}>
 				<PageLayout
 					isDarkOnly
-					className="bg-black text-white"
+					className="bg-obsidian text-paper"
 					marketingBanner={contentProviderProps.marketingBanner}
 					cta={contentProviderProps.headerConfiguration.cta}
 					festivalRedirect={contentProviderProps.headerConfiguration.festivalRedirect}
@@ -148,28 +166,120 @@ const FestivalYearPage: NextPage<Awaited<ReturnType<typeof getStaticProps>>['pro
 						<BreadcrumbItem href={StaticRoutes.FESTIVAL}>Festival</BreadcrumbItem>
 						<BreadcrumbItem isCurrent>{year}</BreadcrumbItem>
 					</Breadcrumb>
-					<ContentConstraint>
-						<div className="max-w-3xl px-4 md:px-10 mx-auto">
-							<h1 className="text-4xl md:text-5xl lg:text-7xl font-black uppercase text-center mt-10">
-								{festival.title}
-							</h1>
-							<p className="text-center text-xl bg-white text-black font-bold my-4 rounded-sm">
-								{festival.endDate
-									? formatDateRange(festival.date, festival.endDate)
-									: formatDate(festival.date)}
-							</p>
 
-							{/* Intro Block */}
-							<h2 data-nosnippet className="text-lg md:text-xl font-bold text-center my-8">
-								{festival.introduction}
-							</h2>
+					{/* Deep Petrol + Rose Festival Hero */}
+					<section className="bg-sea-green-500 text-paper border-b border-sea-green-400/40 py-10 md:py-16">
+						<ContentConstraint useCustomYSpace className="max-w-5xl">
+							<CrosshairFrame className="border-paper/25 bg-sea-green-600/40">
+								<div className="grid grid-cols-1 lg:grid-cols-12">
+									<div className="lg:col-span-8 p-5 sm:p-6 md:p-10 border-b lg:border-b-0 lg:border-r border-paper/20 flex flex-col justify-between">
+										<div>
+											<p className="font-mono text-xs font-bold uppercase tracking-[0.14em] text-slightly-rose-400 mb-3 tabular-nums">
+												{festival.endDate
+													? formatDateRange(festival.date, festival.endDate)
+													: formatDate(festival.date)}
+											</p>
+											<h1 className="font-sans text-2xl min-[375px]:text-3xl sm:text-4xl lg:text-5xl font-extrabold uppercase tracking-tight leading-[1.05] mb-4 break-words">
+												{festival.title}
+											</h1>
+											<h2
+												data-nosnippet
+												className="text-base md:text-lg text-paper/85 leading-relaxed mb-8 max-w-2xl"
+											>
+												{festival.introduction}
+											</h2>
+										</div>
 
-							{/* Preview image block */}
-							<Image
-								src={festival.previewImage.path}
-								alt={festival.title}
-								className="block w-full my-8 rounded-sm"
-							/>
+										{(festival.ticketingUrl || festival.facebookEventUrl) && (
+											<div data-nosnippet>
+												<ButtonGroup className="justify-start">
+													{festival.ticketingUrl && (
+														<Button
+															type="danger"
+															link={{
+																href: festival.ticketingUrl,
+																children: 'Tickets jetzt kaufen',
+																icon: (
+																	<TicketIcon className="inline-block w-4 h-4 ml-2" />
+																),
+															}}
+														/>
+													)}
+													{festival.facebookEventUrl && (
+														<Button
+															type="black"
+															className="border-paper/35"
+															link={{
+																href: festival.facebookEventUrl,
+																children: 'Facebook Event',
+																icon: (
+																	<UserGroupIcon className="inline-block w-4 h-4 ml-2" />
+																),
+															}}
+														/>
+													)}
+												</ButtonGroup>
+											</div>
+										)}
+									</div>
+
+									<div className="lg:col-span-4 p-6 flex items-center justify-center bg-sea-green-700/40 brut-scanlines">
+										<PrismCascadeArtwork
+											variant="petrol"
+											animate
+											className="w-44 h-44 min-[375px]:w-56 min-[375px]:h-56"
+										/>
+									</div>
+								</div>
+							</CrosshairFrame>
+						</ContentConstraint>
+					</section>
+
+					{/* FR 1 (Petrol Mist Light) + SA 1 (Deep Petrol Dark) Split Timetable */}
+					{(lineup.length > 0 || lineupDay2.length > 0) && (
+						<section className="py-12 md:py-16 border-b border-hairline" data-nosnippet>
+							<ContentConstraint useCustomYSpace className="max-w-5xl">
+								<div className="border-b border-hairline pb-3 mb-8">
+									<Heading level="2" visualLevel="3" className="text-paper">
+										Timetable
+									</Heading>
+								</div>
+
+								{lineup.length > 0 && lineupDay2.length > 0 ? (
+									<div className="grid grid-cols-1 lg:grid-cols-2 border border-sea-green-400">
+										<section className="bg-petrol-mist text-obsidian p-4 sm:p-6 md:p-8 border-b lg:border-b-0 lg:border-r border-sea-green-500">
+											<div className="border-b border-sea-green-500 pb-3 mb-4">
+												<Heading level="3" visualLevel="4" className="text-sea-green-500">
+													Freitag
+												</Heading>
+											</div>
+											<LineupList entries={lineup} polarity="fr" />
+										</section>
+
+										<section className="bg-sea-green-500 text-paper p-4 sm:p-6 md:p-8">
+											<div className="border-b border-paper/25 pb-3 mb-4">
+												<Heading level="3" visualLevel="4" className="text-paper">
+													Samstag
+												</Heading>
+											</div>
+											<LineupList entries={lineupDay2} polarity="sa" />
+										</section>
+									</div>
+								) : (
+									<div className="border border-sea-green-400 bg-sea-green-500 p-4 sm:p-6 md:p-8">
+										<LineupList entries={lineup} polarity="sa" />
+									</div>
+								)}
+							</ContentConstraint>
+						</section>
+					)}
+
+					{/* Editorial Story & Preview Image */}
+					<section className="py-12 md:py-16 border-b border-hairline">
+						<ContentConstraint useCustomYSpace className="max-w-5xl">
+							<div className="border border-hairline bg-panel mb-10">
+								<Image src={festival.previewImage.path} alt={festival.title} className="block w-full" />
+							</div>
 							<JsonLd
 								schema={{
 									'@type': 'ImageObject',
@@ -191,144 +301,113 @@ const FestivalYearPage: NextPage<Awaited<ReturnType<typeof getStaticProps>>['pro
 								<div className="mb-10">
 									<Richtext
 										content={festival.text}
-										className="prose-headings:text-white prose-p:text-white prose-a:text-sea-green-300 prose-strong:text-white prose-ul:text-white prose-ol:text-white prose-table:text-white"
+										className="max-w-none prose-invert prose-headings:font-mono prose-headings:uppercase prose-headings:text-paper prose-p:text-paper/85 prose-a:text-slightly-rose-400 prose-strong:text-paper prose-ul:text-paper/85 prose-ol:text-paper/85 prose-li:text-paper/85 prose-table:text-paper prose-th:text-paper prose-td:text-paper/85 prose-blockquote:text-paper/75 prose-hr:border-hairline"
 									/>
 								</div>
 							)}
 
-							{(festival.ticketingUrl || festival.facebookEventUrl) && (
-								<div className="mb-10" data-nosnippet>
-									<ButtonGroup>
-										{festival.ticketingUrl && (
-											<Button
-												type="primary"
-												link={{
-													href: festival.ticketingUrl,
-													children: 'Tickets jetzt kaufen',
-													icon: <TicketIcon className="inline-block w-5 ml-2" />,
-												}}
-											/>
-										)}
-										{festival.facebookEventUrl && (
-											<Button
-												type="secondary"
-												link={{
-													href: festival.facebookEventUrl,
-													children: 'Facebook Event',
-													icon: <UserGroupIcon className="inline-block w-5 ml-2" />,
-												}}
-											/>
-										)}
-									</ButtonGroup>
-								</div>
-							)}
-
-							{/* Timetable */}
-							{(lineup.length > 0 || lineupDay2.length > 0) && (
-								<div className="mb-10" data-nosnippet>
-									<Heading level="2" className="mb-8">
-										Timetable
-									</Heading>
-									{lineup.length > 0 && lineupDay2.length > 0 ? (
-										<>
-											<section className="mb-10">
-												<Heading level="3" visualLevel="4" className="mb-6">
-													Freitag
-												</Heading>
-												<LineupList entries={lineup} />
-											</section>
-											<section>
-												<Heading level="3" visualLevel="4" className="mb-6">
-													Samstag
-												</Heading>
-												<LineupList entries={lineupDay2} />
-											</section>
-										</>
-									) : (
-										<LineupList entries={lineup} />
-									)}
-								</div>
-							)}
-
-							{/* Drinks */}
 							{festival.drinkMenuImage && festival.drinkMenuImage.path && (
-								<div data-nosnippet>
-									<Heading level="2">Getränkekarte</Heading>
-									<Image
-										src={festival.drinkMenuImage.path}
-										alt={`Drinks at ${festival.title}`}
-										className="block w-full my-8 rounded-sm"
-									/>
-								</div>
-							)}
-						</div>
-					</ContentConstraint>
-
-					<ContentConstraint>
-						<div className="max-w-5xl px-4 md:px-10 mx-auto">
-							<Heading level="2" className="text-center">
-								Sponsoren
-							</Heading>
-							<section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12 mt-12 w-full">
-								{sponsors.map((sponsor) => (
-									<ProfileTeaser
-										key={sponsor.title}
-										image={sponsor.logo?.path!}
-										name={sponsor.title}
-										role={translate(`partner.type.${sponsor.type}`)}
-										href={sponsor.homepage}
-										imageBackgroundColor={sponsor.backgroundFillColor || undefined}
-										starred={sponsor.type === PartnerType.Mainsponsor}
-										imageMode="contain"
-										className={classNames('', {
-											'md:col-span-3': sponsor.type === PartnerType.Mainsponsor,
-										})}
-									/>
-								))}
-							</section>
-						</div>
-					</ContentConstraint>
-					{festival.impressions && festival.impressions.assets && (
-						<ContentConstraint useCustomYSpace className="py-16">
-							<Heading level="2" className="text-center mb-10">
-								Impressionen
-							</Heading>
-							<div className="md:max-w-5xl px-10 mx-auto text-white grid grid-cols-1 md:grid-cols-2 gap-4">
-								{festival.impressions.assets.map((item) => (
-									<div key={item?.value?._id} className="aspect-video bg-gray-300 rounded-md">
+								<div data-nosnippet className="mt-12">
+									<Heading level="2" visualLevel="3" className="text-paper mb-6">
+										Getränkekarte
+									</Heading>
+									<div className="border border-hairline bg-panel">
 										<Image
-											isObjectFitCover
-											src={item?.value?.path}
-											alt={item?.value?.description}
-											className="rounded-md"
+											src={festival.drinkMenuImage.path}
+											alt={`Drinks at ${festival.title}`}
+											className="block w-full"
 										/>
 									</div>
-								))}
-							</div>
-							{/* TODO: Button zu den Impressions! */}
+								</div>
+							)}
 						</ContentConstraint>
+					</section>
+
+					{/* Sponsors */}
+					{sponsors.length > 0 && (
+						<section className="bg-paper text-obsidian py-12 md:py-16 border-b border-hairline-light">
+							<ContentConstraint useCustomYSpace className="max-w-5xl">
+								<div className="border-b border-obsidian pb-3 mb-8">
+									<Heading level="2" visualLevel="3" className="text-obsidian">
+										Sponsoren
+									</Heading>
+								</div>
+								<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 w-full">
+									{sponsors.map((sponsor) => (
+										<ProfileTeaser
+											key={sponsor.title}
+											image={sponsor.logo?.path!}
+											name={sponsor.title}
+											role={translate(`partner.type.${sponsor.type}`)}
+											href={sponsor.homepage}
+											imageBackgroundColor={sponsor.backgroundFillColor || undefined}
+											starred={sponsor.type === PartnerType.Mainsponsor}
+											imageMode="contain"
+											className={classNames({
+												'md:col-span-2 lg:col-span-3': sponsor.type === PartnerType.Mainsponsor,
+											})}
+										/>
+									))}
+								</div>
+							</ContentConstraint>
+						</section>
 					)}
-					<ContentConstraint useCustomYSpace className="py-16">
-						<Heading level="2" className="text-center">
-							Alle Festivals
-						</Heading>
-						<div className="md:max-w-3xl px-10 mx-auto text-xl text-center py-10">
-							<ul className="flex flex-col flex-wrap gap-4">
-								{allFestivalYears
-									.filter((yearIndex) => year !== yearIndex)
-									.map((yearIndex) => (
+
+					{/* Impressions */}
+					{festival.impressions && festival.impressions.assets && (
+						<section className="bg-obsidian py-12 md:py-16 border-b border-hairline">
+							<ContentConstraint useCustomYSpace className="max-w-5xl">
+								<Heading level="2" visualLevel="3" className="text-paper mb-8">
+									Impressionen
+								</Heading>
+								<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+									{festival.impressions.assets.map((item) => (
+										<div
+											key={item?.value?._id}
+											className="aspect-video bg-panel border border-hairline overflow-hidden"
+										>
+											<Image
+												isObjectFitCover
+												src={item?.value?.path}
+												alt={item?.value?.description}
+											/>
+										</div>
+									))}
+								</div>
+							</ContentConstraint>
+						</section>
+					)}
+
+					{/* Alle Festivals */}
+					<section className="bg-panel py-12 md:py-16">
+						<ContentConstraint useCustomYSpace className="max-w-5xl">
+							<div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-hairline bg-obsidian p-6">
+								<Heading level="2" visualLevel="5" className="text-paper">
+									Alle Festivals
+								</Heading>
+								<ul className="flex flex-wrap gap-2 font-mono">
+									{allFestivalYears.map((yearIndex) => (
 										<li key={yearIndex}>
 											<Link
 												href={`${StaticRoutes.FESTIVAL_YEAR}/${yearIndex}`}
-												className="text-sea-green-300 hover:text-sea-green-400 transition-colors"
+												className={classNames(
+													'inline-flex items-center px-3.5 py-2 border text-xs font-bold uppercase tracking-[0.1em] tabular-nums transition-colors',
+													{
+														'bg-slightly-rose-400 text-obsidian border-slightly-rose-400':
+															year === yearIndex,
+														'border-hairline text-paper/80 hover:border-slightly-rose-400 hover:text-slightly-rose-400':
+															year !== yearIndex,
+													}
+												)}
 											>
-												Rheinklang Festival {yearIndex}
+												{yearIndex}
 											</Link>
 										</li>
 									))}
-							</ul>
-						</div>
-					</ContentConstraint>
+								</ul>
+							</div>
+						</ContentConstraint>
+					</section>
 				</PageLayout>
 			</ContentProvider>
 			<JsonLd

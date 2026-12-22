@@ -2,7 +2,7 @@ import type { NextPage } from 'next';
 import { useRouter } from 'next/router';
 import { getFestivalsOverview } from '../api/festival';
 import { ContentConstraint } from '../components/ContentConstraint';
-import { Heading } from '../components/Heading';
+import { ContentHeader } from '../components/ContentHeader';
 import { Image } from '../components/Image';
 import { PageLayout } from '../components/layouts/PageLayout';
 import { RawLink } from '../components/Link';
@@ -24,32 +24,34 @@ export async function getStaticProps() {
 	};
 }
 
-const HomePage: NextPage<Awaited<ReturnType<typeof getStaticProps>>['props']> = ({
+const FestivalOverviewPage: NextPage<Awaited<ReturnType<typeof getStaticProps>>['props']> = ({
 	contentProviderProps,
 	festivals,
 }) => {
 	const router = useRouter();
-	// const translate = useTranslation(contentProviderProps.translations);
 
 	return (
 		<ErrorBoundary route={router.asPath}>
 			<ContentProvider {...contentProviderProps}>
 				<PageLayout
+					isDarkOnly
+					className="bg-obsidian text-paper"
 					marketingBanner={contentProviderProps.marketingBanner}
 					cta={contentProviderProps.headerConfiguration.cta}
 					festivalRedirect={contentProviderProps.headerConfiguration.festivalRedirect}
 				>
-					<ContentConstraint>
-						<Heading level="1">Das Rheinklang Festival</Heading>
-						{/* <p>Some text maybe?</p> */}
-					</ContentConstraint>
-					<ContentConstraint>
-						<div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+					<ContentHeader title="Das Rheinklang Festival" variant="petrol" />
+					<ContentConstraint useCustomYSpace className="py-12 md:py-16">
+						<div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
 							{festivals.map((festival) => (
-								<RawLink key={festival.year} href={`${StaticRoutes.FESTIVAL_YEAR}/${festival.year}`}>
-									<div className="aspect-2 w-full h-64 md:h-72 lg:h-96 rounded-lg shadow-md relative">
-										<div className="absolute left-0 right-0 top-0 bottom-0 bg-black/60 hover:bg-black/40 transition-colors items-center justify-center flex rounded-lg">
-											<h2 className="text-7xl md:text-8xl lg:text-9xl font-sans font-black text-white z-10 absolute">
+								<RawLink
+									key={festival.year}
+									href={`${StaticRoutes.FESTIVAL_YEAR}/${festival.year}`}
+									className="group block border border-hairline hover:border-slightly-rose-400 transition-colors bg-panel"
+								>
+									<div className="w-full h-64 md:h-72 lg:h-80 relative overflow-hidden">
+										<div className="absolute inset-0 bg-obsidian/65 group-hover:bg-sea-green-500/55 transition-colors items-center justify-center flex z-10">
+											<h2 className="text-6xl sm:text-7xl md:text-8xl font-mono font-extrabold text-paper tracking-tighter tabular-nums">
 												{festival.year}
 											</h2>
 										</div>
@@ -57,7 +59,6 @@ const HomePage: NextPage<Awaited<ReturnType<typeof getStaticProps>>['props']> = 
 											isObjectFitCover
 											src={festival.previewImage.path}
 											alt={`Rheinklang Festival ${festival.year}`}
-											className="rounded-lg"
 										/>
 									</div>
 								</RawLink>
@@ -70,6 +71,6 @@ const HomePage: NextPage<Awaited<ReturnType<typeof getStaticProps>>['props']> = 
 	);
 };
 
-HomePage.displayName = 'HomePage';
+FestivalOverviewPage.displayName = 'FestivalOverviewPage';
 
-export default HomePage;
+export default FestivalOverviewPage;

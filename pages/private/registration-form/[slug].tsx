@@ -73,7 +73,7 @@ const RegistrationFormPage: NextPage<Awaited<ReturnType<typeof getStaticProps>>[
 									Bitte kontaktieren Sie die für Sie zuständige Kontaktperson oder wenden Sie sich an
 									die Organisation via{' '}
 									<a
-										className="text-sea-green-400 underline"
+										className="text-sea-green-400 underline break-words"
 										href={`mailto:info@rheinklang.events?subject=${encodeURIComponent(data.title)}`}
 									>
 										info@rheinklang.events

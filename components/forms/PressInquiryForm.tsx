@@ -100,7 +100,8 @@ export const PressInquiryForm: FC = () => {
 				name="message"
 				render={({ field, fieldState }) => (
 					<Textarea
-						rows={14}
+						rows={6}
+						className="min-h-[160px] md:min-h-[260px]"
 						placeholder="Ihre Nachricht"
 						{...field}
 						value={`${field.value || ''}`}

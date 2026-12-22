@@ -28,6 +28,16 @@ export const TwitchStream: FC<TwitchStreamProps> = () => {
 		[twitchAccount]
 	);
 
+	if (!loading && data && !data.livestreamConfigurationSingleton.isEnabled) {
+		return (
+			<ErrorPage
+				statusCode={404}
+				title={translate('error.livestream.noStreamTitle')}
+				message={translate('error.livestream.noStreamText')}
+			/>
+		);
+	}
+
 	return (
 		<div className="bg-black text-white">
 			<ContentConstraint useCustomYSpace>
@@ -43,13 +53,6 @@ export const TwitchStream: FC<TwitchStreamProps> = () => {
 							<Spinner className="inline-block" />
 						</div>
 					)}
-					{!loading && data && !data.livestreamConfigurationSingleton.isEnabled && (
-						<ErrorPage
-							statusCode={404}
-							title={translate('error.livestream.noStreamTitle')}
-							message={translate('error.livestream.noStreamText')}
-						/>
-					)}
 					{!loading && error && (
 						<div className="w-full h-full flex text-white items-center justify-center">
 							<Heading level="3">Der Stream konnte nicht geladen werden</Heading>
@@ -62,7 +65,9 @@ export const TwitchStream: FC<TwitchStreamProps> = () => {
 							src={url}
 							frameBorder={0}
 							allow="fullscreen"
+							width="100%"
 							height="100%"
+							className="w-full h-full"
 						/>
 					)}
 				</div>

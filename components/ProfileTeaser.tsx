@@ -2,6 +2,7 @@ import { ArrowRightIcon, StarIcon } from '@heroicons/react/24/outline';
 import classNames from 'classnames';
 import { FC } from 'react';
 import { Button } from './Button';
+import { CrosshairFrame } from './CrosshairFrame';
 import { Image } from './Image';
 import { RawLink } from './Link';
 
@@ -28,62 +29,120 @@ export const ProfileTeaser: FC<ProfileTeaserProps> = ({
 	starred,
 	imageMode = 'cover',
 	imageBackgroundColor = '#ffffff',
-	isActive = true,
 }) => {
+	if (starred) {
+		return (
+			<CrosshairFrame
+				className={classNames('w-full h-full border-obsidian bg-white text-obsidian', className)}
+				crosshairColorClassName="bg-obsidian"
+			>
+				<div className="grid grid-cols-1 md:grid-cols-12 h-full">
+					<div
+						className={classNames(
+							'md:col-span-7 min-h-[16rem] md:min-h-[20rem] border-b md:border-b-0 md:border-r border-hairline-light relative overflow-hidden',
+							imageMode === 'contain' && 'flex items-center justify-center p-6 md:p-8'
+						)}
+						style={{ backgroundColor: imageBackgroundColor }}
+					>
+						<RawLink
+							href={href || `#${name}`}
+							className={classNames(
+								imageMode === 'contain'
+									? 'block w-full max-w-[560px] h-48 md:h-64'
+									: 'block w-full h-full'
+							)}
+						>
+							<Image
+								preset="full"
+								alt={name}
+								src={image}
+								isObjectFitCover={imageMode === 'cover'}
+								className={classNames({
+									'w-full h-full object-contain': imageMode === 'contain',
+								})}
+							/>
+						</RawLink>
+					</div>
+
+					<div className="md:col-span-5 p-5 sm:p-6 md:p-8 flex flex-col justify-between bg-obsidian text-paper">
+						<div>
+							<div className="inline-flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-slightly-rose-400 mb-3">
+								<StarIcon className="h-4 w-4 shrink-0" />
+								<span>{role}</span>
+							</div>
+							<h3 className="font-sans text-xl sm:text-2xl md:text-3xl font-extrabold uppercase tracking-tight text-paper leading-tight break-words">
+								{name}
+							</h3>
+							{description && (
+								<p className="text-sm text-paper/75 mt-3 leading-relaxed break-words">{description}</p>
+							)}
+						</div>
+
+						{href && (
+							<div className="mt-8">
+								<Button
+									type="danger"
+									className="w-full sm:w-auto"
+									link={{ href, icon: <ArrowRightIcon className="h-4 w-4 ml-2 shrink-0" /> }}
+								>
+									Zur Website
+								</Button>
+							</div>
+						)}
+					</div>
+				</div>
+			</CrosshairFrame>
+		);
+	}
+
 	return (
 		<div
 			className={classNames(
-				'flex flex-col',
-				'relative w-full mt-20 mx-auto max-w-xl rounded-lg shadow-lg px-5 py-4',
-				'bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-50',
-
+				'flex flex-col relative w-full mx-auto h-full border border-hairline-light bg-white text-obsidian transition-colors hover:border-obsidian',
 				className
 			)}
 		>
-			<div className="w-full pt-1 text-center -mt-24 mx-auto">
+			<div
+				className={classNames(
+					'w-full h-40 border-b border-hairline-light relative overflow-hidden',
+					imageMode === 'contain' && 'flex items-center justify-center p-6'
+				)}
+				style={{ backgroundColor: imageBackgroundColor }}
+			>
 				<RawLink
 					href={href || `#${name}`}
-					className={classNames('relative rounded-full overflow-hidden inline-block shadow-sm', {
-						'p-4': imageMode === 'contain',
-					})}
-					style={{ backgroundColor: imageBackgroundColor }}
+					className={classNames(imageMode === 'contain' ? 'block w-full h-28' : 'block w-full h-full')}
 				>
 					<Image
 						alt={name}
 						src={image}
-						className={classNames('mx-auto h-40 w-40', {
-							'object-contain p-1': imageMode === 'contain',
-							'object-cover': imageMode === 'cover',
+						isObjectFitCover={imageMode === 'cover'}
+						className={classNames({
+							'w-full h-full object-contain': imageMode === 'contain',
 						})}
 					/>
 				</RawLink>
 			</div>
-			<div className="text-center mb-6 mt-4 grow basis-auto shrink-0">
-				<p className="text-gray-800 dark:text-white text-xl font-medium">{name}</p>
-				<p className="text-gray-600 text-sm">{role}</p>
-				<p className="text-gray-400 text-xs">{description}</p>
-				{starred && (
-					<span className="bg-sea-green-200 rounded-full p-1 absolute top-4 right-4">
-						<StarIcon className="h-5 w-5 text-sea-green-500 " />
-					</span>
+			<div className="p-5 flex flex-col flex-grow">
+				<p className="font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-sea-green-500 mb-1">
+					{role}
+				</p>
+				<p className="font-sans text-base font-extrabold uppercase tracking-tight text-obsidian break-words">
+					{name}
+				</p>
+				{description && <p className="text-gray-500 text-xs mt-2 leading-relaxed break-words">{description}</p>}
+				{href && (
+					<div className="mt-auto pt-5">
+						<Button
+							type="secondary"
+							className="w-full sm:w-full h-10"
+							link={{ href, icon: <ArrowRightIcon className="h-4 w-4 ml-2 shrink-0" /> }}
+						>
+							Zur Website
+						</Button>
+					</div>
 				)}
 			</div>
-			{href && (
-				<>
-					<Button
-						className="mx-auto"
-						link={{ href, icon: <ArrowRightIcon className="inline align-top h-6 w-6 pl-2" /> }}
-					>
-						Zur Website
-					</Button>
-				</>
-			)}
-			{/* <button
-					type="button"
-					className="py-2 px-4  bg-indigo-600 hover:bg-indigo-700 focus:ring-indigo-500 focus:ring-offset-indigo-200 text-white w-full transition ease-in duration-200 text-center text-base font-semibold shadow-md focus:outline-none focus:ring-2 focus:ring-offset-2  rounded-lg "
-				>
-					Add
-				</button> */}
 		</div>
 	);
 };

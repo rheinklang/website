@@ -124,8 +124,11 @@ export const Map: FC<MapProps> = memo(
 
 		if (hasError && !isLoading) {
 			return (
-				<div key="error" className="text-center h-full w-full relative bg-slightly-rose-100 z-20">
-					<div className="absolute -translate-x-1/2 -translate-y-1/2 left-1/2 top-1/2 text-slightly-rose-900">
+				<div
+					key="error"
+					className="text-center h-full w-full flex items-center justify-center p-6 bg-slightly-rose-100 z-20"
+				>
+					<div className="text-slightly-rose-900">
 						<MapIcon className="h-8 w-8 mx-auto mb-2" />
 						<Heading level="3">{translate('error.map.couldNotLoadMap')}</Heading>
 					</div>

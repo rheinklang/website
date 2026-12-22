@@ -7,7 +7,7 @@ pnpm run graphql:watch
 pnpm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to view the page.
+Open [http://localhost:3009](http://localhost:3009) with your browser to view the page.
 
 ## References
 

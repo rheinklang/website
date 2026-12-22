@@ -5,6 +5,7 @@ import { useTranslation } from '../hooks/useTranslation';
 import { formatDate, formatDateRange } from '../utils/date';
 import { getEventHref } from '../utils/routes';
 import { Badge } from './Badge';
+import { StaticMonogramFallback } from './artwork/StaticMonogramFallback';
 import { Button } from './Button';
 import { Image } from './Image';
 
@@ -36,73 +37,100 @@ export const EventTeaser: FC<EventTeaserProps> = ({
 	isCanceled = false,
 }) => {
 	const translate = useTranslation();
+	const showTickets = Boolean(ticketingUrl && !isCanceled);
 
 	return (
 		<article
-			className={classNames('flex flex-col items-start rounded-xl shadow-md', className, {
-				'bg-sea-green-900 text-white': !isCanceled,
-				'bg-slightly-rose-600 text-white': isCanceled,
+			className={classNames('group h-full flex flex-col items-start border transition-colors', className, {
+				'bg-white text-obsidian border-hairline-light hover:border-obsidian': !isCanceled,
+				'bg-slightly-rose-50 text-slightly-rose-900 border-slightly-rose-500': isCanceled,
 			})}
 		>
-			<div className="w-full h-64 lg:h-80 relative">
-				<Image
-					preset="teaser"
-					className={classNames('w-full h-64 object-cover rounded-t-xl lg:h-80', {
-						grayscale: isCanceled,
-					})}
-					alt={'image'}
-					src={image}
-				/>
+			<div
+				className={classNames(
+					'w-full h-60 lg:h-72 relative border-b border-hairline-light overflow-hidden shrink-0',
+					image ? 'bg-obsidian' : 'bg-paper'
+				)}
+			>
+				{image ? (
+					<Image
+						preset="teaser"
+						isObjectFitCover
+						className={classNames({
+							grayscale: isCanceled,
+						})}
+						alt={title}
+						src={image}
+					/>
+				) : (
+					<StaticMonogramFallback className="w-full h-full block" />
+				)}
 				{isCanceled && (
-					<div
-						role="alert"
-						className="absolute top-0 right-0 left-0 bottom-0 bg-slightly-rose-500/50 rounded-t-xl text-white text-center text-xs font-bold"
-					>
-						<div className="flex items-center justify-center h-full">
-							<p className="uppercase tracking-widest text-xl md:text-3xl">Abgesagt</p>
-						</div>
+					<div role="alert" className="absolute inset-0 bg-obsidian/70 flex items-center justify-center">
+						<p className="px-4 py-2 border-2 border-slightly-rose-400 bg-obsidian text-slightly-rose-400 font-mono uppercase tracking-[0.2em] text-lg font-extrabold">
+							Abgesagt
+						</p>
 					</div>
 				)}
 			</div>
-			<div className={classNames('p-6 sm:p-4 md:p-6 w-full flex flex-col h-full')}>
-				{category && <Badge>{translate(`event.type.${category}`)}</Badge>}
+
+			<div className="p-5 sm:p-6 w-full flex flex-col flex-grow">
+				{category && (
+					<div className="mb-3">
+						<Badge>{translate(`event.type.${category}`)}</Badge>
+					</div>
+				)}
+
 				<h2
-					className={classNames('sm:text-3xl text-2xl title-font font-medium mt-4', {
-						'line-through': isCanceled,
-						'mb-4': !date,
-						'mb-1': !!date,
-					})}
+					className={classNames(
+						'font-sans text-lg sm:text-xl font-extrabold uppercase tracking-tight leading-snug break-words',
+						{
+							'line-through opacity-70': isCanceled,
+							'mb-1.5': Boolean(date),
+							'mb-3': !date,
+						}
+					)}
 				>
 					{title}
 				</h2>
+
 				{date && (
-					<p className="text-sm mb-4 text-sea-green-200">
-						{date && endDate ? formatDateRange(date, endDate) : `Am ${formatDate(date)}`}
+					<p className="font-mono text-xs font-bold uppercase tracking-[0.08em] text-sea-green-500 tabular-nums mb-4">
+						{date && endDate ? formatDateRange(date, endDate) : formatDate(date)}
 					</p>
 				)}
+
 				<p
-					className={classNames('leading-relaxed mb-8', {
+					className={classNames('text-sm leading-relaxed text-gray-500 mb-6', {
 						'line-through': isCanceled,
 					})}
 				>
 					{description}
 				</p>
-				<div className="flex items-center flex-wrap pb-4 mb- mt-auto w-full">
-					{ticketingUrl && (
+
+				<div
+					className={classNames(
+						'grid gap-2 pt-4 border-t border-dashed border-hairline-light mt-auto w-full',
+						showTickets
+							? 'grid-cols-1 min-[440px]:grid-cols-2 sm:grid-cols-1 xl:grid-cols-2'
+							: 'grid-cols-1'
+					)}
+				>
+					{showTickets && ticketingUrl && (
 						<Button
-							type="secondary"
-							link={{ href: ticketingUrl, icon: <TicketIcon className="inline h-5 ml-2" /> }}
-							className="mb-4 md:w-full xl:w-auto xl:mr-2 xl:mb-0"
+							type="danger"
+							className="w-full sm:w-full h-10 [&_a]:px-3"
+							link={{ href: ticketingUrl, icon: <TicketIcon className="h-4 w-4 ml-2 shrink-0" /> }}
 						>
 							Tickets
 						</Button>
 					)}
 					<Button
 						type={isCanceled ? 'danger' : 'primary'}
-						className="md:w-full xl:w-auto"
+						className="w-full sm:w-full h-10 [&_a]:px-3"
 						link={{
 							href: href || getEventHref({ slug, type: category, date }),
-							icon: <ArrowRightIcon className="inline h-5 ml-2" />,
+							icon: <ArrowRightIcon className="h-4 w-4 ml-2 shrink-0" />,
 						}}
 					>
 						Zum Event

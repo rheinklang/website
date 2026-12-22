@@ -27,25 +27,30 @@ const PrivacyPage: NextPage<Awaited<ReturnType<typeof getStaticProps>>['props']>
 }) => {
 	const translate = useTranslation(contentProviderProps.translations);
 
-	// we want to support hash links
 	useHashScroller();
 
 	return (
 		<ContentProvider {...contentProviderProps}>
 			<PageLayout
-				isDarkOnly
 				cta={contentProviderProps.headerConfiguration.cta}
 				marketingBanner={contentProviderProps.marketingBanner}
 				festivalRedirect={contentProviderProps.headerConfiguration.festivalRedirect}
 			>
 				<ContentHeader
-					constraintClassName="lg:max-w-7xl"
+					constraintClassName="lg:max-w-5xl"
 					title={translate('navigation.privacy.title')}
 					text={translate('navigation.privacy.text')}
 				/>
-				<div className="bg-gray-50">
-					<ContentConstraint className="py-12 md:py-16 lg:py-20 lg:max-w-7xl">
-						<Richtext as="article" filter={richtextWithIdMarksXSSFilter} content={pageData.content} />
+				<div className="bg-paper py-12 md:py-16">
+					<ContentConstraint useCustomYSpace className="lg:max-w-5xl">
+						<div className="border border-hairline-light bg-white p-4 sm:p-6 md:p-10">
+							<Richtext
+								as="article"
+								filter={richtextWithIdMarksXSSFilter}
+								content={pageData.content}
+								className="max-w-none prose-headings:font-mono prose-headings:uppercase prose-a:text-sea-green-500"
+							/>
+						</div>
 					</ContentConstraint>
 				</div>
 			</PageLayout>

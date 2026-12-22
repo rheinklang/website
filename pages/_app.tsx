@@ -2,7 +2,7 @@ import type { AppProps } from 'next/app';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 import dynamic from 'next/dynamic';
-import { Inter } from 'next/font/google';
+import { Inter, JetBrains_Mono } from 'next/font/google';
 
 import { config } from '@fortawesome/fontawesome-svg-core';
 import posthog from 'posthog-js';
@@ -19,6 +19,13 @@ const interFont = Inter({
 	subsets: ['latin'],
 	display: 'swap',
 	variable: '--font-inter',
+});
+
+const jetbrainsMonoFont = JetBrains_Mono({
+	subsets: ['latin'],
+	weight: ['400', '500', '700', '800'],
+	display: 'swap',
+	variable: '--font-jetbrains-mono',
 });
 
 const StagingIndicator = dynamic(() =>
@@ -60,7 +67,6 @@ function RheinklangApp({ Component, pageProps }: AppProps) {
 				<meta charSet="utf-8" />
 				<meta httpEquiv="x-ua-compatible" content="IE=edge" />
 				<meta httpEquiv="content-type" content="text/html; charset=utf-8" />
-				<meta name="viewport" content="width=device-width, initial-scale=1 user-scalable=no" />
 				<meta
 					key="seo-description"
 					name="description"
@@ -69,14 +75,14 @@ function RheinklangApp({ Component, pageProps }: AppProps) {
 				<link rel="icon" type="image/x-icon" href="/favicon.ico" />
 				<link rel="icon" type="image/png" href="/favicon.png" />
 				<link rel="manifest" href="/manifest.json" />
-				<meta name="viewport" content="width=device-width, initial-scale=1" />
+				<meta key="viewport" name="viewport" content="width=device-width, initial-scale=1" />
 				{/* OG Defaults */}
 				<meta key="og-type" property="og:type" content="website" />
 				<meta property="og:locale" content="de_CH" />
 				<meta property="og:site_name" content="Rheinklang" />
 				<meta name="twitter:card" content="summary_large_image" />
 				{/* PWA Contents */}
-				<meta name="theme-color" content="#000000" />
+				<meta name="theme-color" content="#080808" />
 				<meta name="apple-mobile-web-app-title" content="Rheinklang" />
 				<meta name="apple-mobile-web-app-capable" content="yes" />
 				{appleDeviceSpecsForLaunchImages.map((spec) => (
@@ -113,7 +119,9 @@ function RheinklangApp({ Component, pageProps }: AppProps) {
 					}}
 				/>
 			</Head>
-			<div className={`${interFont.variable} ${interFont.className} bg-white`}>
+			<div
+				className={`${interFont.variable} ${jetbrainsMonoFont.variable} ${interFont.className} bg-paper text-obsidian antialiased selection:bg-sea-green-500 selection:text-paper`}
+			>
 				<PostHogProvider client={posthog}>
 					<Component {...pageProps} />
 				</PostHogProvider>

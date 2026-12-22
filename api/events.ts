@@ -94,6 +94,10 @@ export interface UnifiedEventListItem {
 	ticketingUrl: string | null;
 	isCanceled: boolean | null;
 	imagePath: string;
+	location?: {
+		name?: string | null;
+		country?: string | null;
+	} | null;
 }
 
 export const getAllEvents = async (): Promise<UnifiedEventListItem[]> => {
@@ -122,6 +126,7 @@ export const getAllEvents = async (): Promise<UnifiedEventListItem[]> => {
 		ticketingUrl: festival.ticketingUrl ?? null,
 		isCanceled: festival.isCanceled ?? false,
 		imagePath: festival.previewImage?.path || '',
+		location: null,
 	}));
 
 	const eventItems: UnifiedEventListItem[] = dedupeEventsBySlug(
@@ -146,9 +151,22 @@ export const getAllEvents = async (): Promise<UnifiedEventListItem[]> => {
 			ticketingUrl: event.ticketingUrl ?? null,
 			isCanceled: event.isCanceled ?? false,
 			imagePath: event.image?.path || '',
+			location: event.location
+				? {
+						name: event.location.name,
+						country: event.location.country,
+					}
+				: null,
 		}));
 
 	return sortEventsByDate([...festivalItems, ...eventItems]);
+};
+
+export const getLatestEvents = async (limit: number = 3): Promise<UnifiedEventListItem[]> => {
+	const allEvents = await getAllEvents();
+	const now = Date.now();
+	const upcomingEvents = allEvents.filter((event) => getEventTimestamp(event.endDate || event.date) >= now);
+	return (upcomingEvents.length > 0 ? upcomingEvents : allEvents).slice(0, limit);
 };
 
 export const getEventsByType = async (eventType: string) => {

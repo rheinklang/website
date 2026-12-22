@@ -71,13 +71,13 @@ const ImageSource: FC<ImageSourceProps> = ({ src, breakpoint, preset = 'teaser',
 			case 'full':
 				return correspondingSize;
 			case 'teaser':
-				return Math.round(correspondingSize / 3);
+				return breakpoint ? Math.round(correspondingSize / 3) : correspondingSize;
 			case 'thumbnail':
 				return Math.round(correspondingSize / 18);
 			default:
 				return Math.round(correspondingSize / 2);
 		}
-	}, [preset, correspondingSize]);
+	}, [preset, correspondingSize, breakpoint]);
 
 	const defaultParams = useMemo(() => getCockpitImagerParams(src, { ...options, width: size }), [src, options, size]);
 

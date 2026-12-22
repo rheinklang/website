@@ -9,7 +9,6 @@ import { ContentProvider, getContextualContentProviderFetcher } from '../../comp
 import { ErrorBoundary } from '../../components/utils/ErrorBoundary';
 import { useTranslation } from '../../hooks/useTranslation';
 import { PersonTeaser } from '../../components/PersonTeaser';
-import { Image } from '../../components/Image';
 
 export async function getStaticProps() {
 	const teamMembers = await getTeamMembersList();
@@ -44,45 +43,23 @@ const AboutUsPersonsPage: NextPage<Awaited<ReturnType<typeof getStaticProps>>['p
 					festivalRedirect={contentProviderProps.headerConfiguration.festivalRedirect}
 				>
 					<ContentHeader title={pageData.title} text={pageData.description || undefined} />
-					{/* <div className="bg-sea-green-300 py-12">
-						<ContentConstraint>
-							<div className="mx-auto flex flex-row flex-wrap lg:flex-nowrap gap-12">
-								<div className="w-full lg:w-3/4 xl:w-8/12">
-									<Image
-										isObjectFitCover
-										src={pageData.teamImage.path}
-										alt={pageData.teamImage.title || 'Team Portrait'}
-										className="rounded-2xl shadow-2xl"
-									/>
-								</div>
-								<div className="flex-grow rounded-2xl shadow-2xl bg-white p-8">
-									<p className="mr-auto">{pageData.teamImageDescription}</p>
-								</div>
-							</div>
-						</ContentConstraint>
-					</div> */}
-					<div className="py-12 lg:py-24">
-						<ContentConstraint>
-							<div className="flex flex-row flex-wrap sm:justify-evenly">
+					<div className="bg-paper py-12 lg:py-16">
+						<ContentConstraint useCustomYSpace>
+							<div className="grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-8">
 								{teamMembers
 									.filter((member) => member.isActive === true)
 									.map((member) => (
-										<div
-											className="basis-full mb-14 lg:mb-8 sm:p-4 lg:basis-1/2 lg:py-6 xl:basis-1/2 xl:py-8"
+										<PersonTeaser
 											key={member.fullName}
-										>
-											<PersonTeaser
-												key={member.fullName}
-												name={member.fullName}
-												role={member.role || ''}
-												slug={member.slug_slug}
-												description={translate(`team.roles.${member.primaryActivityArea}`)}
-												image={member.image!.path}
-												isActive={member.isActive}
-												isFounder={member.isFounder}
-												bio={member.excerpt}
-											/>
-										</div>
+											name={member.fullName}
+											role={member.role || ''}
+											slug={member.slug_slug}
+											description={translate(`team.roles.${member.primaryActivityArea}`)}
+											image={member.image!.path}
+											isActive={member.isActive}
+											isFounder={member.isFounder}
+											bio={member.excerpt}
+										/>
 									))}
 							</div>
 						</ContentConstraint>
@@ -93,6 +70,6 @@ const AboutUsPersonsPage: NextPage<Awaited<ReturnType<typeof getStaticProps>>['p
 	);
 };
 
-AboutUsPersonsPage.displayName = 'EventsPage';
+AboutUsPersonsPage.displayName = 'AboutUsPersonsPage';
 
 export default AboutUsPersonsPage;

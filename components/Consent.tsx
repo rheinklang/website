@@ -54,32 +54,33 @@ export const Consent: FC<ConsentProps> = ({ variant }) => {
 		<section>
 			<article
 				className={classNames(
-					'p-4 rounded-xl shadow-xl fixed right-4 left-4 bottom-4 md:p-8 md:w-96 md:left-auto',
+					'z-40 p-4 border fixed right-4 left-4 bottom-4 max-h-[85dvh] overflow-y-auto md:p-6 md:w-[400px] md:left-auto',
 					{
-						'bg-black text-white': variant === 'dark',
-						'bg-white text-black': variant === 'light',
+						'bg-obsidian text-paper border-sea-green-400': variant === 'dark' || !variant,
+						'bg-paper text-obsidian border-obsidian': variant === 'light',
 					}
 				)}
 			>
-				<Heading tag="p" level="5" className="pb-2">
+				<Heading tag="p" level="5" className="pb-2 border-b border-current/20 mb-3">
 					{translate('consents.request.title')}
 				</Heading>
-				<p className="text-sm">{translate('consents.request.text')}</p>
-				<div className="pt-4">
+				<p className="text-xs leading-relaxed opacity-80">{translate('consents.request.text')}</p>
+				<div className="pt-4 space-y-2">
 					<Button
 						type="secondary"
-						className="block sm:w-full"
+						className="w-full sm:w-full h-10"
 						iconPosition="post"
-						icon={<CogIcon className="inline-block align-top h-6 ml-2" />}
+						icon={<CogIcon className="inline-block align-top h-4 ml-2" />}
 						onClick={() => {
 							handleSetIsOpen(true);
 						}}
 					>
 						{translate('consents.action.configure')}
 					</Button>
-					<div className="flex flex-row flex-nowrap gap-2 mt-2">
+					<div className="grid grid-cols-1 min-[380px]:grid-cols-2 gap-2">
 						<Button
-							className="flex-grow"
+							type="primary"
+							className="w-full sm:w-full h-10"
 							onClick={() => {
 								quickAcceptConsents();
 								handleConsented();
@@ -92,7 +93,7 @@ export const Consent: FC<ConsentProps> = ({ variant }) => {
 						</Button>
 						<Button
 							type="danger"
-							className="flex-grow"
+							className="w-full sm:w-full h-10"
 							onClick={() => {
 								handleConsented();
 								posthog.capture('Consent Rejected');

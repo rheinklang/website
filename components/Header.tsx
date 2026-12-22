@@ -22,28 +22,21 @@ export const Header: FC<HeaderProps> = ({ cta, marketingBanner, festivalRedirect
 	return (
 		<header
 			className={classNames(
-				'z-30 w-full sticky top-0 left-0 right-0 text-white backdrop-filter backdrop-blur-lg transition-all duration-500',
+				'z-30 w-full sticky top-0 left-0 right-0 text-paper border-b border-hairline transition-colors duration-200',
 				{
-					'top-0': !!marketingBanner,
-					'bg-black/75 shadow-lg': scrollPosition > UX_SCROLL_POSITION_OFFSET,
-					'bg-black': scrollPosition <= UX_SCROLL_POSITION_OFFSET,
+					'bg-obsidian/95 backdrop-blur-md': scrollPosition > UX_SCROLL_POSITION_OFFSET,
+					'bg-obsidian': scrollPosition <= UX_SCROLL_POSITION_OFFSET,
 				}
 			)}
 		>
 			{marketingBanner && <MarketingBanner {...marketingBanner} />}
-			<ContentConstraint useCustomYSpace className="relative flex justify-between h-24">
-				<RawLink href={StaticRoutes.HOME} className="flex items-center text-3xl md:text-4xl h-12">
+			<ContentConstraint useCustomYSpace className="flex items-center justify-between h-20">
+				<RawLink
+					href={StaticRoutes.HOME}
+					className="flex items-center text-2xl sm:text-3xl md:text-4xl h-12 shrink-0"
+				>
 					<span className="mt-1 font-black italic">RHEINKLANG</span>
 				</RawLink>
-				{/* Corporate Idea: */}
-				{/* <a title="Homepage" className="flex items-center text-4xl h-12">
-					<div
-						style={{ height: '1.875rem', width: '1.875rem', marginTop: '0.46rem', marginRight: '-0.1rem' }}
-					>
-						<CorporateLogo />
-					</div>
-					<span className="mt-2 font-black italic text-sea-green-400">HEINKLANG</span>
-				</a> */}
 				<MainNavigation cta={cta} festivalRedirect={festivalRedirect} />
 			</ContentConstraint>
 		</header>

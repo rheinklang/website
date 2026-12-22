@@ -10,14 +10,14 @@ export interface BadgeProps extends PropsWithChildren {
 }
 
 export const mapBadgeTypeToClass: Record<BadgeType, string> = {
-	primary: 'bg-sea-green-100 text-sea-green-500',
-	secondary: 'bg-gray-100 text-gray-500',
+	primary: 'bg-paper text-obsidian border-hairline-light',
+	secondary: 'bg-obsidian text-slightly-rose-400 border-hairline',
 };
 
 export const Badge: FC<BadgeProps> = ({ children, isUppercase = true, type = 'primary', className }) => (
 	<span
 		className={classNames(
-			'inline-block w-fit py-1 px-2 rounded  text-xs font-medium tracking-widest',
+			'inline-flex items-center w-fit shrink-0 whitespace-nowrap leading-none py-1.5 px-2 border font-mono text-[10px] font-bold tracking-[0.14em]',
 			mapBadgeTypeToClass[type],
 			{
 				uppercase: isUppercase,

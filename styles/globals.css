@@ -2,9 +2,14 @@
 @config "../tailwind.config.js";
 @custom-variant dark (&:where(.dark, .dark *));
 
+html {
+	scroll-padding-top: 6rem;
+	overflow-x: clip;
+}
+
 body {
-	/* sea-green-300 */
-	background-color: rgb(157 175 177);
+	background-color: #080808;
+	color: #080808;
 }
 
 /* hide markers of number box */
@@ -25,4 +30,31 @@ input::-webkit-inner-spin-button {
 
 .breadcrumb::-webkit-scrollbar {
 	display: none;
+}
+
+/* Swiss Brutalist subtle scanline grid for specimen panels */
+.brut-scanlines {
+	background-image: repeating-linear-gradient(
+		0deg,
+		transparent,
+		transparent 17px,
+		rgba(128, 128, 128, 0.06) 17px,
+		rgba(128, 128, 128, 0.06) 18px
+	);
+}
+
+/* Brutalist 0px scrollbar */
+::-webkit-scrollbar {
+	width: 6px;
+	height: 6px;
+}
+::-webkit-scrollbar-track {
+	background: #080808;
+}
+::-webkit-scrollbar-thumb {
+	background: #2f2f2f;
+	border-radius: 0;
+}
+::-webkit-scrollbar-thumb:hover {
+	background: #547276;
 }

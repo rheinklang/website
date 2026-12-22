@@ -13,18 +13,25 @@ export interface EventCategoryCardProps {
 
 export const EventCategoryCard: FC<EventCategoryCardProps> = ({ title, href, image, className }) => {
 	return (
-		<div className={classNames('relative group transform shadow-sm transition-all rounded-xl', className)}>
+		<div
+			className={classNames(
+				'relative group border border-hairline-light bg-obsidian overflow-hidden transition-colors hover:border-slightly-rose-400',
+				className
+			)}
+		>
 			<Link isPureContent href={href} className="block w-full relative">
-				<div className="w-full h-1/4">
-					<Image isObjectFitCover src={image} alt={title} className="rounded-xl" />
-					{/* <img
-						className="object-cover object-center rounded-xl"
-						alt="hero"
-						src="https://dummyimage.com/1920x1080"
-					/> */}
+				<div className="w-full h-56">
+					<Image
+						isObjectFitCover
+						src={image}
+						alt={title}
+						className="opacity-70 group-hover:opacity-50 transition-opacity"
+					/>
 				</div>
-				<div className="transition-all flex flex-col items-center justify-center m-8 lg:m-8 absolute top-0 left-0 right-0 bottom-0 backdrop-blur-sm rounded-xl shadow-sm">
-					<Heading level="2">{title}</Heading>
+				<div className="flex flex-col items-center justify-center p-6 absolute inset-0 bg-obsidian/45">
+					<Heading level="2" className="text-paper tracking-[0.08em] text-center break-words">
+						{title}
+					</Heading>
 				</div>
 			</Link>
 		</div>
