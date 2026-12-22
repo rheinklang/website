@@ -1,7 +1,7 @@
 import { client, TranslationsDocument, TranslationsQuery } from '../graphql';
 
 export const getTranslations = async () => {
-	const result = await client.query<TranslationsQuery>({
+	const result = await client.query({
 		query: TranslationsDocument,
 	});
 
@@ -9,14 +9,17 @@ export const getTranslations = async () => {
 		return {};
 	}
 
-	return result.data.translationsCollection.reduce((prev, curr): Record<string, string> => {
-		if (!curr || !curr.key) {
-			return prev;
-		}
+	return result.data.translationsCollection.reduce(
+		(prev, curr): Record<string, string> => {
+			if (!curr || !curr.key) {
+				return prev;
+			}
 
-		return {
-			...prev,
-			[curr.key]: curr.value || curr.key,
-		};
-	}, {} as Record<string, string>);
+			return {
+				...prev,
+				[curr.key]: curr.value || curr.key,
+			};
+		},
+		{} as Record<string, string>
+	);
 };

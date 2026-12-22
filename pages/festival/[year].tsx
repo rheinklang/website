@@ -295,7 +295,7 @@ const FestivalYearPage: NextPage<Awaited<ReturnType<typeof getStaticProps>>['pro
 							</Heading>
 							<div className="md:max-w-5xl px-10 mx-auto text-white grid grid-cols-1 md:grid-cols-2 gap-4">
 								{festival.impressions.assets.map((item) => (
-									<div key={item?.value?._id} className="aspect-h-9 aspect-2 bg-gray-300 rounded-md">
+									<div key={item?.value?._id} className="aspect-video bg-gray-300 rounded-md">
 										<Image
 											isObjectFitCover
 											src={item?.value?.path}

@@ -1,20 +1,19 @@
-import { createRef, FC, PropsWithChildren, useEffect } from 'react';
-import { CSSTransition } from 'react-transition-group';
+import { FC, Fragment, PropsWithChildren, ReactElement, useEffect, useRef } from 'react';
+import { Transition } from '@headlessui/react';
 import { XMarkIcon } from '@heroicons/react/24/outline';
 import classNames from 'classnames';
 import { Heading } from './Heading';
 import { useFocusTrap } from '../hooks/useFocusTrap';
 
 export interface DialogProps extends PropsWithChildren {
-	title?: string | JSX.Element;
-	description?: string | JSX.Element;
+	title?: string | ReactElement;
+	description?: string | ReactElement;
 	state: [boolean, (isOpen: boolean) => void];
 }
 
 export const Dialog: FC<DialogProps> = ({ state, title, children }) => {
 	const [isOpen, setIsOpen] = state;
-	const dialogRootRef = createRef<HTMLDivElement>();
-	const dialogContentRef = createRef<HTMLElement>();
+	const dialogContentRef = useRef<HTMLElement>(null);
 	const dialogFocusTrap = useFocusTrap(dialogContentRef);
 
 	useEffect(() => {
@@ -27,24 +26,22 @@ export const Dialog: FC<DialogProps> = ({ state, title, children }) => {
 
 	return (
 		<section className="z-50">
-			<CSSTransition
-				mountOnEnter
-				unmountOnExit
-				timeout={300}
-				in={isOpen}
-				nodeRef={dialogRootRef}
-				onExited={() => setIsOpen(false)}
-				classNames={{
-					exit: 'opacity-0 invisible',
-					appear: 'opacity-100 visible',
-				}}
+			<Transition
+				show={isOpen}
+				as={Fragment}
+				enter="transition-opacity duration-300"
+				enterFrom="opacity-0"
+				enterTo="opacity-100"
+				leave="transition-opacity duration-300"
+				leaveFrom="opacity-100"
+				leaveTo="opacity-0"
+				afterLeave={() => setIsOpen(false)}
 			>
 				<div
-					ref={dialogRootRef}
 					aria-hidden={!isOpen}
 					className={classNames(
 						'z-50 p-4 transition-all fixed flex top-0 left-0 right-0 bottom-0 overflow-y-auto overflow-x-hidden justify-center items-center',
-						'backdrop-blur-sm inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full'
+						'backdrop-blur-sm inset-0 bg-gray-600/50 overflow-y-auto h-full w-full'
 					)}
 				>
 					<article
@@ -65,7 +62,7 @@ export const Dialog: FC<DialogProps> = ({ state, title, children }) => {
 						<div className="px-4 lg:px-8">{children}</div>
 					</article>
 				</div>
-			</CSSTransition>
+			</Transition>
 		</section>
 	);
 };

@@ -134,7 +134,6 @@ export const Image: FC<ImageProps> = ({
 			<ImageSource preset={preset} src={src} options={options} breakpoint={Breakpoint.md} />
 			<ImageSource preset={preset} src={src} options={options} breakpoint={Breakpoint.sm} />
 			<ImageSource preset={preset} src={src} options={options} />
-			{/* eslint-disable-next-line @next/next/no-img-element */}
 			<img
 				{...nativeHtmlProps}
 				data-sizes="auto"

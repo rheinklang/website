@@ -7,7 +7,7 @@ import { Link } from './Link';
 
 export interface MainNavigationItemProps {
 	href: string;
-	title: string | JSX.Element;
+	title: string | ReactElement;
 	expansion?: MainNavigationItemExpansionProps;
 	handleClose?: () => void;
 }

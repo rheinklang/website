@@ -4,10 +4,11 @@
   # Load environment variables from .env when present
   dotenv.enable = true;
 
-  # Node.js
+  # Node.js 22 LTS + pnpm
   languages.javascript = {
     enable = true;
-    npm = {
+    package = pkgs.nodejs_22;
+    pnpm = {
       enable = true;
       install.enable = true;
     };
@@ -19,11 +20,11 @@
 
   # Run `devenv up` to start Next.js dev server and GraphQL codegen watcher together
   processes = {
-    dev.exec = "npm run dev";
-    graphql.exec = "npm run graphql:watch";
+    dev.exec = "pnpm run dev";
+    graphql.exec = "pnpm run graphql:watch";
   };
 
   enterShell = ''
-    echo "rheinklang/website dev shell (node $(node -v), npm $(npm -v))"
+    echo "rheinklang/website dev shell (node $(node -v), pnpm $(pnpm -v))"
   '';
 }

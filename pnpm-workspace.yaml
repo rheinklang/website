@@ -1,0 +1,8 @@
+allowBuilds:
+  core-js: false
+minimumReleaseAgeExclude:
+  - "@posthog/core@1.74.1"
+  - lint-staged@17.7.1
+  - posthog-js@1.467.3
+trustPolicyExclude:
+  - chromium-bidi

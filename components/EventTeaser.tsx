@@ -3,7 +3,7 @@ import classNames from 'classnames';
 import type { FC } from 'react';
 import { useTranslation } from '../hooks/useTranslation';
 import { formatDate, formatDateRange } from '../utils/date';
-import { StaticRoutes } from '../utils/routes';
+import { getEventHref } from '../utils/routes';
 import { Badge } from './Badge';
 import { Button } from './Button';
 import { Image } from './Image';
@@ -11,6 +11,7 @@ import { Image } from './Image';
 export interface EventTeaserProps {
 	image: string;
 	slug: string;
+	href?: string;
 	category?: string;
 	title: string;
 	isCanceled?: boolean | null;
@@ -27,6 +28,7 @@ export const EventTeaser: FC<EventTeaserProps> = ({
 	image,
 	category,
 	slug,
+	href,
 	date,
 	endDate,
 	ticketingUrl,
@@ -99,7 +101,7 @@ export const EventTeaser: FC<EventTeaserProps> = ({
 						type={isCanceled ? 'danger' : 'primary'}
 						className="md:w-full xl:w-auto"
 						link={{
-							href: `${StaticRoutes.EVENT_DETAIL}/${slug}`,
+							href: href || getEventHref({ slug, type: category, date }),
 							icon: <ArrowRightIcon className="inline h-5 ml-2" />,
 						}}
 					>

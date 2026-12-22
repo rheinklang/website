@@ -1,4 +1,4 @@
-import { ApolloProvider, NormalizedCacheObject } from '@apollo/client';
+import { ApolloProvider } from '@apollo/client/react';
 import Head from 'next/head';
 import { FC, PropsWithChildren } from 'react';
 import { getHeaderConfiguration } from '../../api/header';
@@ -13,7 +13,6 @@ import { TranslationContext } from '../../hooks/useTranslation';
 import { COCKPIT_IMAGER_URL, getCockpitImagerParams } from '../../utils/images';
 import { getCurrentMaintenance } from '../../api/maintenance';
 import { MaintenancePage } from '../pages/Maintenance';
-import { useMemoryCacheUpdater } from '../../hooks/useMemoryCacheUpdater';
 
 export interface ContentProviderProps extends PropsWithChildren {
 	translations: ReturnType<typeof transformTranslationsIntoObject>;
@@ -21,7 +20,6 @@ export interface ContentProviderProps extends PropsWithChildren {
 	marketingBanner: ReturnType<typeof transformMarketingBanner>;
 	maintenance: Awaited<ReturnType<typeof getCurrentMaintenance>>;
 	headerConfiguration: ReturnType<typeof transformHeaderConfiguration>;
-	__APOLLO_CACHE__: NormalizedCacheObject;
 }
 
 export enum ContentProviderStaticSEOVariables {
@@ -52,34 +50,13 @@ export function getContextualContentProviderFetcher(pageId: string, seoVariables
 			marketingBanner,
 			maintenance,
 			headerConfiguration,
-			__APOLLO_CACHE__: client.cache.extract(),
 		};
 	};
 }
 
 // let isServiceWorkerRegistered = false;
 
-export const ContentProvider: FC<ContentProviderProps> = ({
-	children,
-	translations,
-	seo,
-	maintenance,
-	__APOLLO_CACHE__,
-}) => {
-	client.cache.restore(__APOLLO_CACHE__);
-
-	// useEffect(() => {
-	// 	if (!isServiceWorkerRegistered && process.env.NODE_ENV === 'production') {
-	// 		isServiceWorkerRegistered = true;
-	// 		window.addEventListener('load', () => {
-	// 			navigator.serviceWorker.register('/sw.js');
-	// 		});
-	// 	}
-	// }, []);
-
-	// automatically reset apollo cache if new build was deployed
-	useMemoryCacheUpdater(client);
-
+export const ContentProvider: FC<ContentProviderProps> = ({ children, translations, seo, maintenance }) => {
 	return (
 		<ApolloProvider client={client}>
 			<Head>

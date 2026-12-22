@@ -56,9 +56,9 @@ export const submitForm = async (formId: FormId, data: Record<string, any>, labe
 };
 
 export const getAvailableEventsForSubmission = async () => {
-	const response = await client.query<EventsForGuestSubmissionQuery>({
+	const response = await client.query({
 		query: EventsForGuestSubmissionDocument,
 	});
 
-	return response.data.guestAppearanceEventsCollection.filter(nonNullish);
+	return response.data!.guestAppearanceEventsCollection.filter(nonNullish);
 };

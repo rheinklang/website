@@ -1,5 +1,5 @@
 import classNames from 'classnames';
-import { ComponentProps, FC, forwardRef } from 'react';
+import { ComponentProps, forwardRef, ReactElement } from 'react';
 import { ControllerFieldState } from 'react-hook-form';
 import { useTranslation } from '../hooks/useTranslation';
 
@@ -9,7 +9,7 @@ export interface TextareaProps {
 	placeholder?: string;
 	hookState?: ControllerFieldState;
 	onChange: (value: string) => void;
-	icon?: (props: ComponentProps<'svg'>) => JSX.Element;
+	icon?: (props: ComponentProps<'svg'>) => ReactElement;
 }
 
 export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(

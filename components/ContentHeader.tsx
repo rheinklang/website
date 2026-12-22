@@ -1,11 +1,11 @@
 import classNames from 'classnames';
-import { FC, PropsWithChildren } from 'react';
+import { FC, PropsWithChildren, ReactElement } from 'react';
 import { ContentConstraint } from './ContentConstraint';
 import { Heading } from './Heading';
 
 export interface ContentHeaderProps extends PropsWithChildren {
-	title: JSX.Element | string;
-	text?: JSX.Element | string;
+	title: ReactElement | string;
+	text?: ReactElement | string;
 	className?: string;
 	constraintClassName?: string;
 }

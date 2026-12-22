@@ -1,4 +1,4 @@
-import { useApolloClient } from '@apollo/client';
+import { useApolloClient } from '@apollo/client/react';
 import { FC } from 'react';
 import { Button } from '../Button';
 import { ConsentConfiguration } from '../ConsentConfiguration';

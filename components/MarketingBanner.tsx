@@ -1,7 +1,7 @@
 'use client';
 
 import { MegaphoneIcon, XMarkIcon } from '@heroicons/react/24/outline';
-import { FC, useCallback, useEffect, useState } from 'react';
+import { FC, useCallback, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from '../hooks/useTranslation';
 import { storage } from '../utils/localstorage';
 import { ContentConstraint } from './ContentConstraint';
@@ -12,43 +12,45 @@ export interface MarketingBannerProps {
 	id?: string;
 	link?: string | null;
 	message?: string | null;
+	isEnabled?: boolean;
 }
 
 const MARKETING_BANNER_STORAGE_KEY = 'marketingBannerState' as const;
 
-export const MarketingBanner: FC<MarketingBannerProps> = ({ id, message, link }) => {
+const emptySubscribe = () => () => {};
+
+export const MarketingBanner: FC<MarketingBannerProps> = ({ id, message, link, isEnabled = true }) => {
 	const translate = useTranslation();
-	const [isInitialized, setIsInitialized] = useState(false);
-	const [isDismissed, setIsDismissed] = useState(false);
+	const isHydrated = useSyncExternalStore(
+		emptySubscribe,
+		() => true,
+		() => false
+	);
+	const [isDismissedState, setIsDismissedState] = useState(false);
 
 	const handleDismiss = useCallback(() => {
 		storage.set(`${MARKETING_BANNER_STORAGE_KEY}.${id}`, true);
-		setIsDismissed(true);
+		setIsDismissedState(true);
 
 		posthog.capture('Marketing Banner Dismissed', {
 			id,
 		});
-	}, [id, setIsDismissed]);
-
-	useEffect(() => {
-		setIsInitialized(true);
-		setIsDismissed(storage.get(`${MARKETING_BANNER_STORAGE_KEY}.${id}`) === true);
 	}, [id]);
 
-	if (!isInitialized || isDismissed) {
+	if (!isHydrated || isDismissedState || storage.get(`${MARKETING_BANNER_STORAGE_KEY}.${id}`) === true) {
 		// If we're on the server or the user already dismissed the banner
 		return null;
 	}
 
-	if (!id || !message) {
-		// No valid content available, skip rendering
+	if (!isEnabled || !id || !message) {
+		// Disabled or no valid content available, skip rendering
 		return null;
 	}
 
 	return (
 		<article role="banner" className="bg-slightly-rose-400 text-slightly-rose-900">
 			<ContentConstraint useCustomYSpace className="flex flex-row justify-between px-2 py-4 flex-nowrap lg:py-2">
-				<div className="flex flex-col items-center justify-center flex-grow-0 p-2 mr-2 bg-white rounded-lg bg-opacity-20">
+				<div className="flex flex-col items-center justify-center flex-grow-0 p-2 mr-2 bg-white/20 rounded-lg">
 					<MegaphoneIcon className="h-4 text-slightly-rose-600" />
 				</div>
 				<p className="my-2 mr-2 text-sm lg:mr-auto">

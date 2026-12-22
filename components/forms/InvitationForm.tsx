@@ -1,7 +1,8 @@
+import { useQuery } from '@apollo/client/react';
 import { BuildingOffice2Icon, EnvelopeIcon, ShieldCheckIcon, UserPlusIcon } from '@heroicons/react/24/outline';
 import { FC, useMemo, useState } from 'react';
 import { Controller, useFieldArray, useForm, SubmitErrorHandler } from 'react-hook-form';
-import { useGetRegistrationFormVerificationCodeForIdQuery } from '../../graphql';
+import { GetRegistrationFormVerificationCodeForIdDocument } from '../../graphql';
 import { useFormSubmissionState } from '../../hooks/useFormSubmissionState';
 import { useTranslation } from '../../hooks/useTranslation';
 import { VALIDATE_EMAIL } from '../../utils/validation';
@@ -58,7 +59,7 @@ export const InvitationForm: FC<InvitationFormProps> = ({
 		},
 	});
 
-	const { data, loading } = useGetRegistrationFormVerificationCodeForIdQuery({
+	const { data, loading } = useQuery(GetRegistrationFormVerificationCodeForIdDocument, {
 		variables: {
 			filter: {
 				_id: id,
@@ -195,7 +196,8 @@ export const InvitationForm: FC<InvitationFormProps> = ({
 						control={control}
 						rules={{
 							required: true,
-							validate: (formData) => formData === data?.registrationFormsCollection[0]?.verificationCode,
+							validate: (formData) =>
+								formData === data?.registrationFormsCollection?.[0]?.verificationCode,
 						}}
 						name="verificationCode"
 						render={({ field, fieldState }) => (

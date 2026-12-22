@@ -1,7 +1,7 @@
 import { createFocusTrap } from 'focus-trap';
 import { RefObject, useDebugValue, useEffect, useMemo, useState } from 'react';
 
-export const useFocusTrap = <T extends HTMLElement>(ref: RefObject<T>) => {
+export const useFocusTrap = <T extends HTMLElement>(ref: RefObject<T | null>) => {
 	const [isActive, setIsActive] = useState(false);
 	const [focusTrapInstance, setFocusTrapInstance] = useState<ReturnType<typeof createFocusTrap>>();
 

@@ -1,9 +1,9 @@
-import { ApolloQueryResult } from '@apollo/client';
+import type { ApolloClient } from '@apollo/client';
 import { SeoDefaultValuesQuery, SeoWithFilterQuery } from '../compiled/collection';
 
 export function transformMergeSeo(
-	defaultQueryResult: ApolloQueryResult<SeoDefaultValuesQuery | undefined>,
-	pageQueryResult: ApolloQueryResult<SeoWithFilterQuery | undefined>
+	defaultQueryResult: ApolloClient.QueryResult<SeoDefaultValuesQuery | undefined>,
+	pageQueryResult: ApolloClient.QueryResult<SeoWithFilterQuery | undefined>
 ) {
 	const defaults = defaultQueryResult.data!.seoCollection[0];
 	const specific = pageQueryResult.data!.seoCollection[0];
