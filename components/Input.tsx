@@ -20,6 +20,24 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
 		const Icon = icon;
 		const translate = useTranslation();
 
+		if (type === 'hidden') {
+			return (
+				<input
+					ref={ref}
+					type="hidden"
+					value={value}
+					disabled={isDisabled}
+					onChange={(ev) => {
+						if (isDisabled) {
+							return;
+						}
+
+						onChange(ev.target.value);
+					}}
+				/>
+			);
+		}
+
 		return (
 			<div>
 				<div className="w-full relative">
@@ -37,11 +55,11 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
 						}}
 						placeholder={placeholder}
 						className={classNames(
-							'w-full block truncate h-12 border-2 placeholder:text-gray-300 border-gray-100 py-2 px-4 rounded-lg bg-gray-50 ring-sea-green-200 focus:outline-none focus:ring-2 focus:ring-offset-2',
+							'w-full block truncate h-12 border border-hairline-light bg-white text-obsidian font-mono text-base sm:text-sm placeholder:text-gray-400 placeholder:uppercase placeholder:text-xs placeholder:tracking-[0.02em] sm:placeholder:tracking-[0.08em] py-2 px-4 focus:outline-none focus:border-sea-green-500 focus:ring-1 focus:ring-sea-green-500 transition-colors',
 							{
-								'pr-6': !!icon,
-								'text-gray-400 cursor-not-allowed': isDisabled,
-								'bg-slightly-rose-100 border-slightly-rose-500 text-slightly-rose-900 ring-slightly-rose-200':
+								'pr-10': !!icon,
+								'text-gray-400 bg-paper cursor-not-allowed': isDisabled,
+								'bg-slightly-rose-50 border-slightly-rose-700 text-slightly-rose-900 focus:border-slightly-rose-700 focus:ring-slightly-rose-700':
 									hookState && !!hookState.error,
 							},
 							className
@@ -49,12 +67,12 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
 					/>
 					{Icon && (
 						<span className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
-							<Icon className="w-5 h-5 text-gray-300" aria-hidden="true" />
+							<Icon className="w-4 h-4 text-gray-400" aria-hidden="true" />
 						</span>
 					)}
 				</div>
 				{hookState && hookState.error && (
-					<p className="text-xs mt-1 text-slightly-rose-700">
+					<p className="font-mono text-[11px] uppercase tracking-[0.06em] mt-1.5 text-slightly-rose-700">
 						{translate(`forms.error.${hookState.error.type}`)}
 					</p>
 				)}

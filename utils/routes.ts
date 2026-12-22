@@ -2,11 +2,6 @@ export enum StaticRoutes {
 	HOME = '/',
 	EVENTS = '/events',
 	EVENT_DETAIL = '/events/detail',
-	EVENT_CATEGORY = '/events/category',
-	FESTIVALS = '/events/festival',
-	DAYDANCES = '/events/daydance',
-	COOPERATIONS = '/events/cooperation',
-	IMPRESSIONS = '/events/impressions',
 	FESTIVAL = '/festival',
 	FESTIVAL_YEAR = '/festival',
 	BLOG = '/blog',
@@ -35,6 +30,14 @@ export enum StaticExternalUrls {
 	SOUNDCLOUD = 'https://soundcloud.com/rhnklng',
 	GITHUB = 'https://github.com/rheinklang',
 	UPPTIME = 'https://status.rheinklang.events',
+}
+
+export function getEventCategoryHref(category?: string | null): string {
+	if (!category) {
+		return StaticRoutes.EVENTS;
+	}
+
+	return `${StaticRoutes.EVENTS}?category=${encodeURIComponent(category)}`;
 }
 
 export function getEventHref(

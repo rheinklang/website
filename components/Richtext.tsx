@@ -76,9 +76,13 @@ export const Richtext: FC<RichtextProps> = ({
 
 	return (
 		<Tag
-			className={classNames('prose prose-neutral', className, {
-				'lg:prose-lg xl:prose-xl': useCustomSizing === true,
-			})}
+			className={classNames(
+				'prose prose-neutral break-words [&_a]:break-words [&_table]:block [&_table]:w-full [&_table]:overflow-x-auto [&_pre]:overflow-x-auto [&_img]:max-w-full [&_img]:h-auto [&_h1]:break-words [&_h2]:break-words [&_h3]:break-words',
+				className,
+				{
+					'lg:prose-lg xl:prose-xl': useCustomSizing === true,
+				}
+			)}
 			dangerouslySetInnerHTML={{ __html: sanitizedContent.toString() }}
 		/>
 	);

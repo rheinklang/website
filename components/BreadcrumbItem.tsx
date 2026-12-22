@@ -8,12 +8,15 @@ export interface BreadcrumbItemProps extends PropsWithChildren {
 
 export const BreadcrumbItem: FC<BreadcrumbItemProps> = ({ href, children, isCurrent = false }) => {
 	return (
-		<li aria-current={isCurrent ? 'page' : undefined}>
-			{(isCurrent || !href) && <span className="text-gray-300 cursor-default">{children}</span>}
-			{!isCurrent && href && (
-				<Link href={href} className="text-white hover:text-gray-200 transition-colors">
+		<li aria-current={isCurrent ? 'page' : undefined} className="whitespace-nowrap">
+			{isCurrent ? (
+				<span className="text-paper font-bold cursor-default">{children}</span>
+			) : href ? (
+				<Link href={href} className="text-paper/55 hover:text-paper transition-colors">
 					{children}
 				</Link>
+			) : (
+				<span className="text-paper/55 cursor-default">{children}</span>
 			)}
 		</li>
 	);

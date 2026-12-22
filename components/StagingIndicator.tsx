@@ -9,11 +9,11 @@ export const StagingIndicator: FC = () => {
 
 	return (
 		<>
-			<span className="font-mono ribbon z-50 text-sea-green-50 bg-sea-green-400 shadow-sea-green-400">
+			<span className="hidden sm:block font-mono ribbon z-50 text-sea-green-50 bg-sea-green-400 shadow-sea-green-400">
 				STAGING
 			</span>
 			<div className="font-mono p-3 md:p-4 bg-black text-white border-t border-gray-700">
-				<div className="uppercase block text-xs lg:text-xs text-center tracking-wider">
+				<div className="uppercase block text-xs lg:text-xs text-center tracking-wider break-words">
 					<span className="font-bold">Staging</span> -{' '}
 					<a
 						target="_blank"

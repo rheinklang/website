@@ -24,15 +24,27 @@ export const Dialog: FC<DialogProps> = ({ state, title, children }) => {
 		}
 	}, [isOpen, dialogFocusTrap]);
 
+	useEffect(() => {
+		if (!isOpen) {
+			return;
+		}
+		const previousOverflow = document.body.style.overflow;
+		document.body.style.overflow = 'hidden';
+
+		return () => {
+			document.body.style.overflow = previousOverflow;
+		};
+	}, [isOpen]);
+
 	return (
 		<section className="z-50">
 			<Transition
 				show={isOpen}
 				as={Fragment}
-				enter="transition-opacity duration-300"
+				enter="transition-opacity duration-200"
 				enterFrom="opacity-0"
 				enterTo="opacity-100"
-				leave="transition-opacity duration-300"
+				leave="transition-opacity duration-200"
 				leaveFrom="opacity-100"
 				leaveTo="opacity-0"
 				afterLeave={() => setIsOpen(false)}
@@ -40,26 +52,32 @@ export const Dialog: FC<DialogProps> = ({ state, title, children }) => {
 				<div
 					aria-hidden={!isOpen}
 					className={classNames(
-						'z-50 p-4 transition-all fixed flex top-0 left-0 right-0 bottom-0 overflow-y-auto overflow-x-hidden justify-center items-center',
-						'backdrop-blur-sm inset-0 bg-gray-600/50 overflow-y-auto h-full w-full'
+						'z-50 p-4 fixed flex inset-0 overflow-y-auto overflow-x-hidden justify-center',
+						'backdrop-blur-xs bg-obsidian/80 h-full w-full'
 					)}
 				>
 					<article
 						ref={dialogContentRef}
-						className="relative flex flex-col w-auto lg:max-w-2xl py-4 rounded-lg bg-white lg:py-8"
+						className="relative my-auto flex flex-col w-full max-w-2xl max-h-[90dvh] overflow-hidden border border-obsidian bg-paper text-obsidian"
 					>
-						<button
-							className="absolute right-4 top-4 cursor-pointer outline-none ring-slightly-rose-700 rounded-xl focus:ring-2"
-							onClick={() => setIsOpen(false)}
-						>
-							<XMarkIcon className="text-slightly-rose-700 h-6" />
-						</button>
-						{title && (
-							<div className="px-4 mb-2 mr-10 lg:px-8">
-								<Heading level="5">{title}</Heading>
-							</div>
-						)}
-						<div className="px-4 lg:px-8">{children}</div>
+						<div className="flex shrink-0 items-center justify-between gap-3 px-4 sm:px-6 py-3.5 sm:py-4 border-b border-hairline-light bg-white">
+							{title ? (
+								<Heading level="5" className="min-w-0 break-words text-obsidian">
+									{title}
+								</Heading>
+							) : (
+								<span />
+							)}
+							<button
+								type="button"
+								aria-label="Schliessen"
+								className="shrink-0 cursor-pointer p-2 -mr-1 border border-hairline-light bg-white text-obsidian hover:bg-obsidian hover:text-paper transition-colors"
+								onClick={() => setIsOpen(false)}
+							>
+								<XMarkIcon className="h-5 w-5" />
+							</button>
+						</div>
+						<div className="overflow-y-auto flex-1 min-h-0 p-4 sm:p-6">{children}</div>
 					</article>
 				</div>
 			</Transition>

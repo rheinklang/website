@@ -33,6 +33,14 @@ export function formatDateRange(startDate: string, endDate: string): string {
 	const start = parseCockpitDate(startDate);
 	const end = parseCockpitDate(endDate);
 
+	if (
+		start.getFullYear() === end.getFullYear() &&
+		start.getMonth() === end.getMonth() &&
+		start.getDate() === end.getDate()
+	) {
+		return formatDate(startDate);
+	}
+
 	if (start.getMonth() === end.getMonth()) {
 		return `Vom ${formatDate(startDate, 'dd.')} bis ${formatDate(endDate, 'dd. MMMM yyyy')}`;
 	}

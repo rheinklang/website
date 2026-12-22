@@ -36,52 +36,69 @@ export const ArticleExcerpt: FC<ArticleExcerptProps> = ({
 	const translate = useTranslation();
 
 	return (
-		<article className={classNames('flex flex-col items-start rounded-xl bg-white shadow-sm', className)}>
-			<div className="w-full h-64 lg:h-80">
+		<article
+			className={classNames(
+				'group h-full flex flex-col items-start border border-hairline-light bg-white text-obsidian transition-colors hover:border-obsidian',
+				className
+			)}
+		>
+			<div className="w-full h-60 lg:h-72 border-b border-hairline-light bg-obsidian overflow-hidden shrink-0">
 				<Image
 					preset="teaser"
-					className="w-full h-64 object-cover rounded-t-xl lg:h-80"
-					alt={'image'}
+					isObjectFitCover
+					className="transition-transform duration-300 group-hover:scale-[1.02]"
+					alt={title}
 					src={image}
 				/>
 			</div>
-			<div className="p-8 sm:p-4 md:p-8 w-full flex flex-col h-full">
-				<Badge>{translate(`article.category.${category}`)}</Badge>
-				<h2 className="sm:text-2xl text-xl title-font font-medium text-gray-900 mt-4 mb-4">{title}</h2>
-				<p className="leading-relaxed mb-8">{description}</p>
-				<div className="flex items-center flex-wrap pb-4 mb-4 border-b-2 border-gray-100 mt-auto w-full">
+			<div className="p-5 sm:p-6 md:p-7 w-full flex flex-col flex-grow">
+				<div className="flex items-center justify-between gap-3 mb-4">
+					<Badge>{translate(`article.category.${category}`)}</Badge>
+					{readingTime && (
+						<span className="font-mono text-[11px] uppercase tracking-[0.08em] text-gray-400 inline-flex items-center whitespace-nowrap shrink-0 tabular-nums leading-none">
+							<ClockIcon className="w-3.5 h-3.5 mr-1 shrink-0" />
+							{readingTime} MIN
+						</span>
+					)}
+				</div>
+
+				<h2 className="font-sans text-lg sm:text-xl font-extrabold uppercase tracking-tight text-obsidian leading-snug mb-3 break-words">
 					<Link
 						href={`${StaticRoutes.ARTICLE}/${slug}`}
-						className="group transition-all text-sea-green-400 inline-flex items-center hover:border-sea-green-600 hover:text-sea-green-600"
+						className="hover:text-sea-green-500 transition-colors"
+					>
+						{title}
+					</Link>
+				</h2>
+
+				<p className="text-sm leading-relaxed text-gray-500 mb-6">{description}</p>
+
+				<div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-3 pt-4 mt-auto w-full border-t border-dashed border-hairline-light">
+					<div className="inline-flex items-center min-w-0">
+						<Image
+							preset="thumbnail"
+							className="w-9 h-9 shrink-0 object-cover object-center border border-hairline-light"
+							src={authorImage}
+							alt={authorName}
+						/>
+						<span className="flex flex-col pl-3 min-w-0 font-mono">
+							<span className="text-[11px] font-bold uppercase tracking-[0.06em] text-obsidian truncate">
+								{authorName}
+							</span>
+							<span className="text-[10px] text-gray-400 tracking-[0.1em] tabular-nums truncate">
+								{creationDate ? formatCreationDate(creationDate) : ''}
+							</span>
+						</span>
+					</div>
+
+					<Link
+						href={`${StaticRoutes.ARTICLE}/${slug}`}
+						className="shrink-0 inline-flex items-center font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-sea-green-500 hover:text-obsidian transition-colors"
 					>
 						Weiterlesen
-						<ArrowRightIcon className="transition-all w-4 h-4 ml-1 group-hover:ml-2" />
+						<ArrowRightIcon className="w-3.5 h-3.5 ml-1 transition-transform group-hover:translate-x-1" />
 					</Link>
-					<span className="text-gray-400 inline-flex items-center ml-auto leading-none text-sm py-1 ">
-						{/* mr-3 pr-3 border-r-2 border-gray-200 */}
-						{readingTime && (
-							<>
-								<ClockIcon className="w-4 h-4 mr-1" />
-								{readingTime} MIN
-							</>
-						)}
-					</span>
 				</div>
-				<a className="inline-flex items-center">
-					<Image
-						preset="thumbnail"
-						className="w-12 h-12 rounded-full flex-shrink-0 object-cover object-center"
-						src={authorImage}
-						alt={authorName}
-					/>
-
-					<span className="flex-grow flex flex-col pl-4">
-						<span className="title-font font-medium text-gray-900">{authorName}</span>
-						<span className="text-gray-400 text-xs tracking-widest mt-0.5">
-							{creationDate ? formatCreationDate(creationDate) : ''}
-						</span>
-					</span>
-				</a>
 			</div>
 		</article>
 	);

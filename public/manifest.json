@@ -18,13 +18,13 @@
       "name": "DayDance Events",
       "short_name": "DayDance",
       "description": "DayDance Veranstaltungen",
-      "url": "/events/category/daydance"
+      "url": "/events?category=daydance"
     },
     {
       "name": "Kooperationen",
       "short_name": "Kooperationen",
       "description": "Veranstaltungen in Kooperation",
-      "url": "/events/category/cooperation"
+      "url": "/events?category=cooperation"
     },
     {
       "name": "Hilfe",

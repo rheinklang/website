@@ -9,15 +9,24 @@ export interface FooterNavigationProps {
 
 export const FooterNavigation: FC<FooterNavigationProps> = ({ title, items = [] }) => {
 	return (
-		<div className="w-fit">
-			<Heading level="3" visualLevel="6" className="mb-4 uppercase text-gray-300 tracking-wider">
+		<div className="w-full">
+			<Heading
+				level="3"
+				visualLevel="6"
+				className="mb-4 pb-2 border-b border-hairline uppercase text-gray-300 tracking-[0.14em] text-xs"
+			>
 				{title}
 			</Heading>
-			<nav id="footer-navigation" aria-label="Footer">
-				<ul>
+			<nav aria-label={title}>
+				<ul className="space-y-0.5">
 					{items.map((item) => (
-						<li key={item.href} className="mb-2">
-							<Link isStandalone {...item} />
+						<li key={item.href}>
+							<Link
+								isStandalone
+								isPureContent
+								{...item}
+								className="py-1.5 inline-flex font-mono text-xs uppercase tracking-[0.07em] text-paper/75 hover:text-slightly-rose-400"
+							/>
 						</li>
 					))}
 				</ul>

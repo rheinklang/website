@@ -12,14 +12,16 @@ import { getAllEventSlugs, getEventBySlug } from '../../../api/events';
 import { Richtext } from '../../../components/Richtext';
 import { ContentConstraint } from '../../../components/ContentConstraint';
 import { formatDate, formatDateRange } from '../../../utils/date';
+import { getEventAccentSpec } from '../../../utils/event-palette';
 import { Heading } from '../../../components/Heading';
 import { Link } from '../../../components/Link';
-import { StaticRoutes } from '../../../utils/routes';
-import { ArrowLeftIcon, ArrowRightIcon, TicketIcon } from '@heroicons/react/24/outline';
+import { getEventCategoryHref, StaticRoutes } from '../../../utils/routes';
+import { ArrowLeftIcon, ArrowRightIcon, MapPinIcon, TicketIcon } from '@heroicons/react/24/outline';
 import { ButtonGroup } from '../../../components/ButtonGroup';
 import { Button } from '../../../components/Button';
 import { Breadcrumb } from '../../../components/Breadcrumb';
 import { BreadcrumbItem } from '../../../components/BreadcrumbItem';
+import { CrosshairFrame } from '../../../components/CrosshairFrame';
 import { useTranslation } from '../../../hooks/useTranslation';
 import { JsonLd } from '../../../components/utils/JsonLd';
 import { Map } from '../../../components/maps/Map';
@@ -54,12 +56,13 @@ export const getStaticPaths: GetStaticPaths = async () => {
 	};
 };
 
-const EVentDetailPage: NextPage<Awaited<ReturnType<typeof getStaticProps>>['props']> = ({
+const EventDetailPage: NextPage<Awaited<ReturnType<typeof getStaticProps>>['props']> = ({
 	event,
 	contentProviderProps,
 }) => {
 	const router = useRouter();
 	const translate = useTranslation(contentProviderProps.translations);
+	const accentSpec = getEventAccentSpec(event.title, event.slug, event.type);
 
 	const date = useMemo(() => {
 		if (event.date && event.endDate) {
@@ -73,10 +76,6 @@ const EVentDetailPage: NextPage<Awaited<ReturnType<typeof getStaticProps>>['prop
 		return null;
 	}, [event]);
 
-	// const isEventPast = useMemo(() => {
-	// 	return isPast(parseCockpitDate(event.endDate || event.date));
-	// }, [event.date, event.endDate]);
-
 	return (
 		<ErrorBoundary route={router.asPath}>
 			<ContentProvider {...contentProviderProps}>
@@ -87,67 +86,99 @@ const EVentDetailPage: NextPage<Awaited<ReturnType<typeof getStaticProps>>['prop
 				>
 					<Breadcrumb>
 						<BreadcrumbItem href={`${StaticRoutes.EVENTS}`}>Events</BreadcrumbItem>
-						<BreadcrumbItem href={`${StaticRoutes.EVENT_CATEGORY}/${event.type}`}>
+						<BreadcrumbItem href={getEventCategoryHref(event.type)}>
 							{translate(`event.type.${event.type}`)}
 						</BreadcrumbItem>
 						<BreadcrumbItem isCurrent href="#">
 							{event.title}
 						</BreadcrumbItem>
 					</Breadcrumb>
-					<ContentConstraint tag="article" className="py-12 md:py-16 lg:py-20 lg:max-w-7xl">
-						<Link
-							className="text-sea-green-400"
-							href={`${StaticRoutes.EVENT_CATEGORY}/${event.type}`}
-							icon={<ArrowLeftIcon className="inline-block h-4 mr-2 align-text-top" />}
-							iconPositon="pre"
-						>
-							Zurück zu den Events
-						</Link>
-						<header className="my-8">
-							<Heading level="1" className="mb-1">
-								{event.title}
-							</Heading>
-							<p className="text-xl text-gray-500">{date}</p>
-							{event.location && (
-								<p className="text-sm mt-1 text-gray-400">
-									{event.location.name}, {event.location.city}, {event.location.country}
-								</p>
-							)}
-						</header>
-						<Richtext as="section" content={event.content} />
-						<section>
-							<ButtonGroup className="md:w-fit mt-8 items-start">
-								{event.ticketingUrl && (
-									<Button
-										link={{
-											href: event.ticketingUrl,
-											icon: <TicketIcon className="inline h-5 ml-2" />,
-										}}
-									>
-										Tickets Kaufen
-									</Button>
-								)}
-								{event.facebookEventUrl && (
-									<Button
-										type="secondary"
-										link={{
-											href: event.facebookEventUrl,
-											icon: <ArrowRightIcon className="inline h-5 ml-2" />,
-										}}
-									>
-										Facebook
-									</Button>
-								)}
-							</ButtonGroup>
-						</section>
-						{event.location && event.location.lat && event.location.lng && (
-							<section className="mt-12">
-								<div className="h-96 w-full rounded-xl overflow-clip shadow-xl">
-									<Map coordinates={[event.location.lng, event.location.lat]} title={event.title} />
+
+					{/* Dark Event Hero Header */}
+					<section className="bg-obsidian text-paper border-b border-hairline py-10 md:py-14">
+						<ContentConstraint useCustomYSpace className="lg:max-w-5xl">
+							<Link
+								className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-slightly-rose-400 hover:text-paper mb-6 inline-flex items-center"
+								href={getEventCategoryHref(event.type)}
+								icon={<ArrowLeftIcon className="inline-block h-4 w-4 mr-2" />}
+								iconPositon="pre"
+							>
+								Zurück zu den Events
+							</Link>
+
+							<CrosshairFrame className="border-hairline bg-panel">
+								<div className="h-1.5 w-full" style={{ backgroundColor: accentSpec.accent }} />
+								<div className="p-5 sm:p-6 md:p-10">
+									<div className="flex flex-wrap items-center justify-between gap-2 mb-4 font-mono text-[11px] uppercase tracking-[0.14em]">
+										<span className="font-bold" style={{ color: accentSpec.textOnDark }}>
+											{translate(`event.type.${event.type}`)}
+										</span>
+										{date && <span className="text-paper/80 font-bold tabular-nums">{date}</span>}
+									</div>
+									<Heading level="1" className="text-paper mb-3">
+										{event.title}
+									</Heading>
+									{event.location && (
+										<p className="flex items-start gap-2 font-mono text-xs uppercase tracking-[0.1em] text-paper/65">
+											<MapPinIcon className="h-4 w-4 shrink-0 mt-0.5 text-slightly-rose-400" />
+											<span>
+												{event.location.name}, {event.location.city}, {event.location.country}
+											</span>
+										</p>
+									)}
+									{(event.ticketingUrl || event.facebookEventUrl) && (
+										<ButtonGroup className="md:w-fit mt-8 justify-start">
+											{event.ticketingUrl && (
+												<Button
+													type="danger"
+													link={{
+														href: event.ticketingUrl,
+														icon: <TicketIcon className="inline h-4 w-4 ml-2" />,
+													}}
+												>
+													Tickets Kaufen
+												</Button>
+											)}
+											{event.facebookEventUrl && (
+												<Button
+													type="black"
+													className="border-paper/30"
+													link={{
+														href: event.facebookEventUrl,
+														icon: <ArrowRightIcon className="inline h-4 w-4 ml-2" />,
+													}}
+												>
+													Facebook
+												</Button>
+											)}
+										</ButtonGroup>
+									)}
 								</div>
-							</section>
-						)}
-					</ContentConstraint>
+							</CrosshairFrame>
+						</ContentConstraint>
+					</section>
+
+					{/* Paper Editorial Body */}
+					<div className="bg-paper text-obsidian py-12 md:py-16">
+						<ContentConstraint tag="article" useCustomYSpace className="lg:max-w-5xl">
+							<div className="border border-hairline-light bg-white p-5 sm:p-6 md:p-10">
+								<Richtext as="section" content={event.content} className="max-w-none" />
+							</div>
+
+							{event.location && event.location.lat && event.location.lng && (
+								<section className="mt-10">
+									<div className="border border-obsidian bg-obsidian">
+										<div className="h-64 sm:h-80 md:h-96 w-full overflow-clip">
+											<Map
+												coordinates={[event.location.lng, event.location.lat]}
+												title={event.title}
+											/>
+										</div>
+									</div>
+								</section>
+							)}
+						</ContentConstraint>
+					</div>
 				</PageLayout>
 			</ContentProvider>
 			<JsonLd
@@ -187,6 +218,6 @@ const EVentDetailPage: NextPage<Awaited<ReturnType<typeof getStaticProps>>['prop
 	);
 };
 
-EVentDetailPage.displayName = 'EventsPage';
+EventDetailPage.displayName = 'EventsPage';
 
-export default EVentDetailPage;
+export default EventDetailPage;

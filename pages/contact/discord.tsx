@@ -1,24 +1,14 @@
-import {
-	BriefcaseIcon,
-	InboxIcon,
-	MusicalNoteIcon,
-	NewspaperIcon,
-	LifebuoyIcon,
-	UserPlusIcon,
-} from '@heroicons/react/24/outline';
+import { UserPlusIcon } from '@heroicons/react/24/outline';
 import type { NextPage } from 'next';
 import { useRouter } from 'next/router';
 import { getDiscordPage } from '../../api/pages';
 import { Button } from '../../components/Button';
 import { ContentConstraint } from '../../components/ContentConstraint';
-import { Feature } from '../../components/Feature';
-import { Heading } from '../../components/Heading';
+import { ContentHeader } from '../../components/ContentHeader';
 import { PageLayout } from '../../components/layouts/PageLayout';
 import { Richtext } from '../../components/Richtext';
 import { ContentProvider, getContextualContentProviderFetcher } from '../../components/utils/ContentProvider';
 import { ErrorBoundary } from '../../components/utils/ErrorBoundary';
-import { useTranslation } from '../../hooks/useTranslation';
-import { StaticRoutes } from '../../utils/routes';
 
 export async function getStaticProps() {
 	const getContentProviderProps = getContextualContentProviderFetcher('contactIndex');
@@ -38,7 +28,6 @@ const ContactDiscordPage: NextPage<Awaited<ReturnType<typeof getStaticProps>>['p
 	pageData,
 }) => {
 	const router = useRouter();
-	const translate = useTranslation(contentProviderProps.translations);
 
 	return (
 		<ErrorBoundary route={router.asPath}>
@@ -48,36 +37,37 @@ const ContactDiscordPage: NextPage<Awaited<ReturnType<typeof getStaticProps>>['p
 					cta={contentProviderProps.headerConfiguration.cta}
 					festivalRedirect={contentProviderProps.headerConfiguration.festivalRedirect}
 				>
-					<ContentConstraint className="lg:py-24">
-						<div className="text-gray-600 body-font flex flex-wrap flex-col gap-10 md:flex-row md:justify-between lg:gap-12">
-							<div className="basis-1/2 flex flex-col gap-4">
-								<Heading level="1">{pageData.title}</Heading>
-								<p className="text-lg ">{pageData.description}</p>
-								<Richtext content={pageData.content} />
-								{pageData.isJoinEnabled && (
-									<div>
-										<Button link={{ href: String(pageData.serverJoinUrl) }}>
-											<UserPlusIcon className="w-5 h-5 inline align-middle mr-2" />
-											Jetzt beitreten
-										</Button>
+					<ContentHeader title={pageData.title} text={pageData.description || undefined} />
+					<div className="bg-paper py-12 lg:py-16">
+						<ContentConstraint useCustomYSpace>
+							<div className="flex flex-col gap-10 md:flex-row md:justify-between lg:gap-12">
+								<div className="basis-1/2 min-w-0 flex flex-col gap-6 border border-hairline-light bg-white p-5 sm:p-6 md:p-8">
+									<Richtext content={pageData.content} className="max-w-none" />
+									{pageData.isJoinEnabled && (
+										<div>
+											<Button type="primary" link={{ href: String(pageData.serverJoinUrl) }}>
+												<UserPlusIcon className="w-4 h-4 inline align-middle mr-2" />
+												Jetzt beitreten
+											</Button>
+										</div>
+									)}
+								</div>
+								{pageData.isWidgetEnabled && (
+									<div className="w-full md:w-auto overflow-hidden flex items-start justify-center border border-obsidian bg-obsidian p-2">
+										<iframe
+											// @ts-expect-error - react does not recognize camelCase
+											allowtransparency="true"
+											src={pageData.widgetEmbedUrl}
+											height="500"
+											className="w-full max-w-[350px] h-[500px]"
+											frameBorder={0}
+											sandbox="allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts"
+										/>
 									</div>
 								)}
 							</div>
-							{pageData.isWidgetEnabled && (
-								<div className="flex items-center justify-center">
-									<iframe
-										// @ts-expect-error - react does not recognize camelCase
-										allowtransparency="true"
-										src={pageData.widgetEmbedUrl}
-										width="350"
-										height="500"
-										frameBorder={0}
-										sandbox="allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts"
-									/>
-								</div>
-							)}
-						</div>
-					</ContentConstraint>
+						</ContentConstraint>
+					</div>
 				</PageLayout>
 			</ContentProvider>
 		</ErrorBoundary>

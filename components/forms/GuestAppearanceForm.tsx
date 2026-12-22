@@ -58,14 +58,14 @@ export const GuestAppearanceForm: FC<GuestAppearanceFormProps> = ({ options = []
 
 	if (!options || options.length === 0) {
 		return (
-			<div className="p-16 my-8 text-center bg-gray-50 rounded-xl">
-				<div className="flex justify-center mb-2">
-					<ExclamationCircleIcon className="h-8 text-gray-500" />
+			<div className="p-6 sm:p-10 md:p-12 my-8 text-center border border-hairline-light bg-white">
+				<div className="flex justify-center mb-3">
+					<ExclamationCircleIcon className="h-8 text-sea-green-500" />
 				</div>
-				<Heading level="3" className="text-gray-500">
+				<Heading level="3" className="text-obsidian">
 					{translate('forms.guestAppearanceSubmission.notAvailableTitle')}
 				</Heading>
-				<p className="mt-2 text-lg text-gray-300">
+				<p className="mt-2 text-base text-gray-500">
 					{translate('forms.guestAppearanceSubmission.notAvailableText')}
 				</p>
 			</div>

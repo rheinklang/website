@@ -11,12 +11,12 @@ export interface HeadingProps extends PropsWithChildren {
 }
 
 const mapSizesToLevel: Record<HeadingLevel, string> = {
-	1: 'text-3xl sm:text-4xl',
-	2: 'text-2xl sm:text-3xl',
-	3: 'text-xl sm:text-2xl',
-	4: 'text-lg sm:text-xl',
-	5: 'text-md sm:text-lg',
-	6: 'text-sm sm:text-md',
+	1: 'text-2xl sm:text-3xl lg:text-4xl tracking-tight',
+	2: 'text-xl sm:text-2xl tracking-tight',
+	3: 'text-lg sm:text-xl tracking-tight',
+	4: 'text-base sm:text-lg tracking-tight',
+	5: 'text-sm sm:text-base tracking-normal',
+	6: 'text-xs sm:text-sm tracking-[0.08em]',
 };
 
 export const Heading: FC<HeadingProps> = ({ children, className, tag, level = '3', visualLevel }) => {
@@ -30,5 +30,15 @@ export const Heading: FC<HeadingProps> = ({ children, className, tag, level = '3
 		visualLevel = level;
 	}
 
-	return <Tag className={classNames('font-bold', mapSizesToLevel[visualLevel], className)}>{children}</Tag>;
+	return (
+		<Tag
+			className={classNames(
+				'font-sans font-extrabold uppercase leading-tight break-words [overflow-wrap:anywhere] hyphens-auto',
+				mapSizesToLevel[visualLevel],
+				className
+			)}
+		>
+			{children}
+		</Tag>
+	);
 };

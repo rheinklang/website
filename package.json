@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "analyze": "cross-env ANALYZE=true next build --webpack",
-    "dev": "next dev",
+    "dev": "next dev -p 3009",
     "lint": "eslint .",
     "build": "pnpm run build:pages && pnpm run build:sitemap",
     "build:pages": "next build",

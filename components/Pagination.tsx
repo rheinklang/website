@@ -31,83 +31,91 @@ export const Pagination: FC<PaginationProps> = ({ count, totalCount, currentPage
 
 	return (
 		<>
-			<div className="flex-1 flex justify-between gap-4 sm:hidden">
-				{!isFirstPage && (
-					<Button
-						link={{ href: `${StaticRoutes.BLOG_PAGE}/${currentPage - 1}` }}
-						isDisabled={currentPage === 1}
-					>
-						{translate('common.pagination.previousAction')}
-					</Button>
-				)}
-				{!isLastPage && (
-					<Button
-						link={{ href: `${StaticRoutes.BLOG_PAGE}/${currentPage + 1}` }}
-						isDisabled={currentPage === pages.length}
-					>
-						{translate('common.pagination.nextAction')}
-					</Button>
-				)}
-				{pages.length === 1 && (
-					<p className="grow text-sm text-center text-gray-200">
+			<div className="bg-white border border-hairline-light px-4 py-3 font-mono sm:hidden">
+				<p className="text-xs uppercase tracking-[0.08em] text-gray-500 text-center mb-3">
+					{paginationInfoText}
+				</p>
+				{isSinglePage ? (
+					<p className="text-xs uppercase tracking-[0.1em] text-center text-gray-400">
 						{translate('common.pagination.noPagesAvailable')}
 					</p>
+				) : (
+					<div className="flex flex-col gap-2.5">
+						{!isFirstPage && (
+							<Button
+								link={{ href: `${StaticRoutes.BLOG_PAGE}/${currentPage - 1}` }}
+								isDisabled={currentPage === 1}
+							>
+								{translate('common.pagination.previousAction')}
+							</Button>
+						)}
+						{!isLastPage && (
+							<Button
+								link={{ href: `${StaticRoutes.BLOG_PAGE}/${currentPage + 1}` }}
+								isDisabled={currentPage === pages.length}
+							>
+								{translate('common.pagination.nextAction')}
+							</Button>
+						)}
+					</div>
 				)}
 			</div>
-			<div className="hidden sm:flex bg-white w-full py-4 rounded-lg shadow-sm items-center justify-between sm:px-6">
-				<div className="sm:flex-1 sm:flex sm:items-center sm:justify-between">
+			<div className="hidden sm:flex bg-white border border-hairline-light w-full py-4 items-center justify-between px-6 font-mono">
+				<div className="flex-1 flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-4 min-w-0">
 					<div>
-						<p className="text-sm">{paginationInfoText}</p>
+						<p className="text-xs uppercase tracking-[0.08em] text-gray-500">{paginationInfoText}</p>
 					</div>
-					<div>
+					<div className="min-w-0 max-w-full">
 						{isSinglePage && (
-							<p className="text-sm text-gray-200">{translate('common.pagination.noPagesAvailable')}</p>
+							<p className="text-xs uppercase tracking-[0.08em] text-gray-400">
+								{translate('common.pagination.noPagesAvailable')}
+							</p>
 						)}
 						{!isSinglePage && (
 							<nav
-								className="relative z-0 inline-flex rounded-md shadow-sm -space-x-px"
+								className="relative z-0 inline-flex max-w-full overflow-x-auto -space-x-px"
 								aria-label="Pagination"
 							>
 								<Link
 									href={isFirstPage ? '#' : `${StaticRoutes.BLOG_PAGE}/${currentPage - 1}`}
-									icon={<ChevronLeftIcon className="inline h-5 w-5" />}
+									icon={<ChevronLeftIcon className="inline h-4 w-4" />}
 									iconPositon="pre"
 									className={classNames(
-										'py-2 px-4 transition-colors rounded-tl-lg rounded-bl-lg relative inline-flex items-center border-t border-l border-b text-sm font-medium',
+										'py-2 px-3 transition-colors relative inline-flex items-center border border-hairline-light text-xs font-bold',
 										{
-											'cursor-not-allowed text-gray-200': currentPage === 1,
-											'hover:bg-gray-50': !isFirstPage,
+											'cursor-not-allowed text-gray-300': currentPage === 1,
+											'text-obsidian hover:bg-paper': !isFirstPage,
 										}
 									)}
 								>
 									<span className="sr-only">{translate('common.pagination.previousAction')}</span>
 								</Link>
-								{/* <!-- Current: "z-10 bg-indigo-50 border-indigo-500 text-indigo-600", Default: "bg-white border-gray-300 text-gray-500 hover:bg-gray-50" --> */}
 								{pages.map((page) => (
 									<a
 										key={page}
 										href={`${StaticRoutes.BLOG_PAGE}/${page}`}
 										className={classNames(
-											'relative transition-colors inline-flex items-center px-4 py-2 border text-sm font-medium',
+											'relative transition-colors inline-flex items-center px-3.5 py-2 border text-xs font-bold tabular-nums',
 											{
-												'hover:text-sea-green-400': currentPage !== page,
-												'z-10 border-sea-green-400 text-sea-green-500 bg-sea-green-100':
+												'border-hairline-light text-obsidian hover:bg-paper':
+													currentPage !== page,
+												'z-10 border-sea-green-500 bg-sea-green-500 text-paper':
 													currentPage === page,
 											}
 										)}
 									>
-										{page}
+										{String(page).padStart(2, '0')}
 									</a>
 								))}
 								<Link
 									href={isLastPage ? '#' : `${StaticRoutes.BLOG_PAGE}/${currentPage + 1}`}
-									icon={<ChevronRightIcon className="inline h-5 w-5" />}
+									icon={<ChevronRightIcon className="inline h-4 w-4" />}
 									iconPositon="post"
 									className={classNames(
-										'py-2 px-4 rounded-tr-lg rounded-br-lg relative inline-flex items-center border-t border-r border-b text-sm font-medium',
+										'py-2 px-3 relative inline-flex items-center border border-hairline-light text-xs font-bold',
 										{
-											'cursor-not-allowed text-gray-200': currentPage === pages.length,
-											'hover:text-sea-green-400': !isLastPage,
+											'cursor-not-allowed text-gray-300': currentPage === pages.length,
+											'text-obsidian hover:bg-paper': !isLastPage,
 										}
 									)}
 								>

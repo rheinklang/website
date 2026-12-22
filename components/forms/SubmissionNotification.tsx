@@ -10,12 +10,14 @@ export interface SubmissionNotificationProps {
 
 export const SubmissionNotification: FC<SubmissionNotificationProps> = ({ title, text, type }) => (
 	<div
-		className={classNames('rounded-sm py-4 px-8', {
-			'bg-slightly-rose-300 text-slightly-rose-700': type === 'error',
-			'bg-alpine-green-300 text-alpine-green-700': type === 'success',
+		className={classNames('border py-4 px-6', {
+			'bg-slightly-rose-50 border-slightly-rose-700 text-slightly-rose-900': type === 'error',
+			'bg-paper border-sea-green-500 text-obsidian': type === 'success',
 		})}
 	>
-		<Heading level="6">{title}</Heading>
+		<Heading level="6" className="mb-1">
+			{title}
+		</Heading>
 		<p className="text-sm">{text}</p>
 	</div>
 );

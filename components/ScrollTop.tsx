@@ -20,19 +20,19 @@ export const ScrollTop: FC<ScrollTopProps> = ({ threshold = 500 }) => {
 	return (
 		<button
 			type="button"
+			aria-label="Nach oben scrollen"
 			className={classNames(
-				'bg-slightly-rose-500 text-white rounded-full w-11 h-11 fixed right-5 bottom-5 shadow-2xl',
-				'md:w-8 md:h-8',
-				'transition-all duration-500',
-				'hover:bg-slightly-rose-400',
+				'z-30 bg-obsidian text-slightly-rose-400 border border-sea-green-400 w-10 h-10 fixed right-5 bottom-5 flex items-center justify-center cursor-pointer',
+				'transition-all duration-200',
+				'hover:bg-slightly-rose-400 hover:text-obsidian hover:border-slightly-rose-400',
 				{
-					'invisible opacity-0': scrollPosition <= threshold,
+					'invisible opacity-0 pointer-events-none': scrollPosition <= threshold,
 					'visible opacity-100': scrollPosition > threshold,
 				}
 			)}
 			onClick={handleScrollTop}
 		>
-			<ArrowUpIcon className="h-5 inline-block" />
+			<ArrowUpIcon className="h-4 w-4" />
 		</button>
 	);
 };

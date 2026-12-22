@@ -12,19 +12,21 @@ export interface ButtonProps extends PropsWithChildren {
 	iconPosition?: 'pre' | 'post';
 	link?: LinkProps;
 	className?: string;
+	fullWidth?: boolean;
 	isDisabled?: boolean;
 	isLoading?: boolean;
 	onClick?: EventHandler<MouseEvent<HTMLButtonElement>>;
 }
 
-// TODO: focus:ring-<color> & focus:ring-offset-<color>
 const mapButtonTypeToStyle: Record<ButtonType, string> = {
 	primary:
-		'bg-sea-green-300 text-sea-green-900 ring-sea-green-200 active:bg-sea-green-300 hover:bg-sea-green-200 hover:text-sea-green-800',
-	danger: 'bg-slightly-rose-300 text-slightly-rose-900 ring-slightly-rose-200 active:bg-slightly-rose-300 hover:bg-slightly-rose-200 hover:text-slightly-rose-800',
-	secondary: 'bg-gray-100 text-gray-500 ring-sea-green-200 active:bg-gray-300 hover:bg-gray-200 hover:text-gray-800',
-	black: 'bg-black text-white ring-sea-green-200 active:bg-gray-700 hover:bg-gray-800 hover:text-gray-100',
+		'bg-sea-green-500 text-paper border-sea-green-400 hover:bg-sea-green-600 hover:border-slightly-rose-400 active:bg-sea-green-700',
+	danger: 'bg-slightly-rose-400 text-obsidian border-slightly-rose-400 hover:bg-slightly-rose-300 hover:border-slightly-rose-300 active:bg-slightly-rose-500',
+	secondary: 'bg-paper text-obsidian border-obsidian hover:bg-obsidian hover:text-paper active:bg-panel',
+	black: 'bg-obsidian text-paper border-hairline hover:bg-sea-green-500 hover:border-sea-green-400 active:bg-sea-green-700',
 };
+
+const EXPLICIT_WIDTH_REGEX = /\b(?:sm:|md:|lg:|xl:|2xl:)?w-/;
 
 export const Button: FC<ButtonProps> = ({
 	children,
@@ -32,52 +34,74 @@ export const Button: FC<ButtonProps> = ({
 	icon,
 	link,
 	id,
+	fullWidth,
 	onClick,
 	isDisabled = false,
 	isLoading = false,
 	type = 'primary',
 	iconPosition = 'pre',
 }) => {
+	const hasExplicitWidth = className ? EXPLICIT_WIDTH_REGEX.test(className) : false;
+	const widthClasses =
+		fullWidth === true
+			? 'w-full'
+			: fullWidth === false
+				? 'w-full sm:w-auto'
+				: hasExplicitWidth
+					? undefined
+					: 'w-full sm:w-auto';
+
+	const baseClasses = classNames(
+		'group transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slightly-rose-400 font-mono text-xs font-bold uppercase tracking-[0.12em] min-h-11 py-2 px-3.5 sm:px-5 border flex items-center justify-center text-center leading-snug',
+		widthClasses,
+		mapButtonTypeToStyle[type],
+		{
+			'cursor-pointer': !isLoading && !isDisabled,
+			'cursor-not-allowed opacity-50': isLoading || isDisabled,
+		},
+		className
+	);
+
+	if (link && !isDisabled && !isLoading) {
+		return (
+			<Link
+				{...link}
+				isPureContent
+				isUnstyled
+				isFlex={false}
+				icon={link.icon ?? icon}
+				iconPositon={link.iconPositon ?? (link.icon ? 'post' : iconPosition)}
+				className={classNames(baseClasses, link.className)}
+			>
+				{children || link.children}
+			</Link>
+		);
+	}
+
+	const labelIcon = link?.icon ?? icon;
+	const labelIconPosition = link?.iconPositon ?? (link?.icon ? 'post' : iconPosition);
+
 	return (
 		<button
 			id={id}
-			className={classNames(
-				`group transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-offset-2 font-semibold h-12 rounded-lg w-full flex items-center justify-center sm:w-auto`,
-				mapButtonTypeToStyle[type],
-				className,
-				{
-					'px-6': !link,
-					'cursor-not-allowed opacity-70': isLoading || isDisabled,
-				}
-			)}
+			type="button"
+			disabled={isDisabled || isLoading}
+			className={baseClasses}
 			onClick={(ev) => {
 				if (!isLoading && !isDisabled && onClick) {
 					onClick(ev);
 				}
 			}}
 		>
-			{link && (
-				<Link
-					tabIndex={-1}
-					{...link}
-					className={classNames('block h-full grow justify-center items-center sm:grow-0 text-center px-6', {
-						'cursor-not-allowed': isDisabled,
-					})}
-					href={isDisabled ? '#' : link.href}
-				>
-					{children || link.children}
-				</Link>
-			)}
-
-			{!link && !isLoading && (
-				<span className="whitespace-nowrap">
-					{icon && iconPosition === 'pre' && icon}
-					{children}
-					{icon && iconPosition === 'post' && icon}
+			{!isLoading && (
+				<span className="inline-flex items-center justify-center text-center leading-snug">
+					{labelIcon && labelIconPosition === 'pre' && labelIcon}
+					{children || link?.children}
+					{labelIcon && labelIconPosition === 'post' && labelIcon}
 				</span>
 			)}
 
-			{!link && isLoading && <ArrowPathIcon className="animate-spin h-6" />}
+			{isLoading && <ArrowPathIcon className="animate-spin h-5 w-5" />}
 		</button>
 	);
 };

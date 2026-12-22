@@ -4,7 +4,7 @@ export default function Document() {
 	return (
 		<Html lang="de">
 			<Head />
-			<body className="min-h-screen">
+			<body className="min-h-dvh">
 				<Main />
 				<NextScript />
 			</body>

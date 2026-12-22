@@ -17,9 +17,10 @@ import { getTeamMemberPortrait } from '../../api/team';
 import { useTranslation } from '../../hooks/useTranslation';
 import { formatDate } from '../../utils/date';
 import { ContentConstraint } from '../ContentConstraint';
+import { CrosshairFrame } from '../CrosshairFrame';
 import { Heading } from '../Heading';
 import { Image } from '../Image';
-import { Link } from '../Link';
+import { RawLink } from '../Link';
 import { Richtext } from '../Richtext';
 
 export interface MemberPortraitPageComponentProps {
@@ -90,12 +91,12 @@ const FaqListEntry: FC<PropsWithChildren & { title: string; isVisible?: boolean 
 	children,
 }) =>
 	isVisible ? (
-		<li className="mb-8 border border-gray-100 rounded-md p-4">
-			<Heading level="4" visualLevel="5" className="flex flex-row items-center mb-4">
-				<QuestionMarkCircleIcon className="text-sea-green-400 inline-block h-6 w-6 mr-2 mb-1 align-sub grow-0" />
+		<li className="border border-hairline-light bg-white p-5">
+			<Heading level="4" visualLevel="6" className="flex flex-row items-start text-sea-green-500 mb-2">
+				<QuestionMarkCircleIcon className="text-sea-green-500 inline-block h-4 w-4 mr-2 mt-0.5 shrink-0" />
 				<span>{title}</span>
 			</Heading>
-			<span className="block mt-2 lg:text-lg text-gray-600">{children}</span>
+			<span className="block text-sm md:text-base text-obsidian">{children}</span>
 		</li>
 	) : null;
 
@@ -108,7 +109,6 @@ export const MemberPortraitPageComponent: FC<MemberPortraitPageComponentProps> =
 	favoriteGenre,
 	favoriteArtist,
 	age,
-	dayOrNight,
 	everyDayJob,
 	bio,
 	entryDate,
@@ -119,49 +119,55 @@ export const MemberPortraitPageComponent: FC<MemberPortraitPageComponentProps> =
 	const translate = useTranslation();
 
 	return (
-		<div>
-			<ContentConstraint useCustomYSpace className="max-w-6xl my-16">
-				<article className="flex flex-col">
-					<header className="text-center md:text-left md:flex md:flex-row md:flex-nowrap md:items-center">
-						<div className="rounded-lg w-64 h-64 mx-auto md:mx-0">
-							<Image
-								isObjectFitCover
-								src={image?.path || '#'}
-								alt={`Portrait Bild von ${name}`}
-								className="rounded-lg"
-							/>
-						</div>
-						<div className="mt-8 md:mt-0 md:ml-8">
-							<p className="text-gray-600 mb-1">
-								<span>
-									{isFounder ? 'Mitgründer' : 'Vereinsmitglied'}
-									{!isFounder && (
-										<UserGroupIcon className="inline-block align-text-top text-sea-green-400 h-5 w-5 ml-1" />
-									)}
-									{isFounder && (
-										<CheckBadgeIcon className="inline-block align-text-top text-alpine-green-400 h-5 w-5 ml-1" />
-									)}
-								</span>
-							</p>
-							<Heading level="1">{name}</Heading>
-							{entryDate && (
-								<p className="text-gray-300 text-sm">Beigetreten am {formatDate(entryDate)}</p>
-							)}
-						</div>
-					</header>
+		<div className="bg-paper text-obsidian py-12 md:py-16">
+			<ContentConstraint useCustomYSpace className="max-w-5xl">
+				<article className="flex flex-col gap-10">
+					<CrosshairFrame className="border-hairline bg-obsidian text-paper">
+						<header className="flex flex-col md:flex-row items-stretch">
+							<div className="w-full md:w-64 h-72 md:h-auto shrink-0 border-b md:border-b-0 md:border-r border-hairline bg-panel">
+								<Image
+									isObjectFitCover
+									className="object-top"
+									src={image?.path || '#'}
+									alt={`Portrait Bild von ${name}`}
+								/>
+							</div>
+							<div className="p-6 md:p-10 flex flex-col justify-center">
+								<p className="inline-flex items-center font-mono text-xs font-bold uppercase tracking-[0.14em] text-slightly-rose-400 mb-2">
+									<span>{isFounder ? 'Mitgründer' : 'Vereinsmitglied'}</span>
+									{!isFounder && <UserGroupIcon className="h-4 w-4 ml-2" />}
+									{isFounder && <CheckBadgeIcon className="h-4 w-4 ml-2" />}
+								</p>
+								<Heading level="1" className="text-paper">
+									{name}
+								</Heading>
+								{entryDate && (
+									<p className="font-mono text-xs uppercase tracking-[0.08em] text-paper/60 mt-3 tabular-nums">
+										Beigetreten am {formatDate(entryDate)}
+									</p>
+								)}
+							</div>
+						</header>
+					</CrosshairFrame>
+
 					{bio && (
-						<div className="mt-8">
-							<Heading level="3">Über mich</Heading>
-							<Richtext content={bio} className="mt-2 text-lg md:w-5/6 text-gray-500" />
-							{/* <p className="mt-2 text-lg md:w-5/6 text-gray-500">{bio}</p> */}
+						<div className="border border-hairline-light bg-white p-6 md:p-8">
+							<Heading
+								level="3"
+								visualLevel="4"
+								className="text-obsidian mb-4 pb-2 border-b border-hairline-light"
+							>
+								Über mich
+							</Heading>
+							<Richtext content={bio} className="max-w-none text-gray-500" />
 						</div>
 					)}
-					{/* <hr className="mt-8 h-px bg-gray-100 border-0" /> */}
-					<div className="mt-8">
-						<Heading level="3" className="mb-4">
-							Fragen & Antworten
+
+					<div>
+						<Heading level="3" visualLevel="4" className="text-obsidian mb-6 pb-2 border-b border-obsidian">
+							Fragen &amp; Antworten
 						</Heading>
-						<ul>
+						<ul className="grid grid-cols-1 md:grid-cols-2 gap-4">
 							<FaqListEntry title="Was machst du in unserem Verein?">
 								{translate(`team.roles.${primaryActivityArea}`)}
 							</FaqListEntry>
@@ -187,24 +193,23 @@ export const MemberPortraitPageComponent: FC<MemberPortraitPageComponentProps> =
 								isVisible={Array.isArray(links) && links.length > 0}
 								title="Auf welchen Seiten findet man dich noch?"
 							>
-								<ul className="mt-2">
+								<ul className="mt-2 space-y-1.5">
 									{links
 										?.filter((entry) => entry?.value && entry.value.label && entry.value.url)
 										.map((link) => (
-											<li key={link?.value?.url} className="my-1">
-												<Link
-													isStandalone
-													className="text-sea-green-500"
+											<li key={link?.value?.url}>
+												<RawLink
+													className="inline-flex items-start py-1 max-w-full font-mono text-xs uppercase tracking-[0.08em] text-sea-green-500 hover:text-obsidian transition-colors"
 													href={link?.value?.url || '#'}
 												>
-													<span className="inline-block w-5 mr-2">
+													<span className="inline-block w-5 mr-2 shrink-0 mt-0.5">
 														{getGuessedLinkIcon({
 															url: link?.value?.url,
 															label: link?.value?.label,
 														})}
 													</span>
-													{link?.value?.label}
-												</Link>
+													<span className="min-w-0 break-words">{link?.value?.label}</span>
+												</RawLink>
 											</li>
 										))}
 								</ul>

@@ -36,6 +36,37 @@ const trackExternalLinkLeap = (url: string, title: string) => {
 	});
 };
 
+const PROTOCOL_SCHEME_REGEX = /^[a-z][a-z0-9+.-]*:/i;
+const HTTP_PROTOCOL_REGEX = /^https?:\/\//i;
+
+const isInternalHref = (href: string): boolean => {
+	if (!href || href.startsWith('/') || href.startsWith('#')) {
+		return true;
+	}
+	return !PROTOCOL_SCHEME_REGEX.test(href);
+};
+
+const isHttpHref = (href: string): boolean => HTTP_PROTOCOL_REGEX.test(href);
+
+const appendUtmParams = (href: string, utmParams: URLSearchParams): string => {
+	if (!isHttpHref(href)) {
+		return href;
+	}
+
+	try {
+		const url = new URL(href);
+		utmParams.forEach((value, key) => {
+			if (!url.searchParams.has(key)) {
+				url.searchParams.set(key, value);
+			}
+		});
+		return url.toString();
+	} catch {
+		const separator = href.includes('?') ? '&' : '?';
+		return `${href}${separator}${utmParams.toString()}`;
+	}
+};
+
 export const RawLink: FC<RawLinkProps> = ({
 	href,
 	title,
@@ -45,7 +76,8 @@ export const RawLink: FC<RawLinkProps> = ({
 	utmParams = DEFAULT_EXTERNAL_CAMPAIGNER_PARAMS,
 	...nativeHtmlAttributes
 }) => {
-	const isInternal = useMemo(() => href.startsWith('/') || href.startsWith('http') === false, [href]);
+	const isInternal = useMemo(() => isInternalHref(href), [href]);
+	const isHttp = useMemo(() => isHttpHref(href), [href]);
 
 	if (isInternal) {
 		return (
@@ -59,9 +91,9 @@ export const RawLink: FC<RawLinkProps> = ({
 		<a
 			{...nativeHtmlAttributes}
 			data-action={action}
-			rel="noopener noreferrer"
-			target="_blank"
-			href={`${href}?${utmParams.toString()}`}
+			rel={isHttp ? 'noopener noreferrer' : undefined}
+			target={isHttp ? '_blank' : undefined}
+			href={appendUtmParams(href, utmParams)}
 			title={title}
 			className={className}
 			onClick={() => {
@@ -90,7 +122,28 @@ export const Link: FC<LinkProps> = ({
 	isStandalone = false,
 	...ariaAttributes
 }) => {
-	const isInternal = useMemo(() => href.startsWith('/') || href.startsWith('http') === false, [href]);
+	const isInternal = useMemo(() => isInternalHref(href), [href]);
+	const isHttp = useMemo(() => isHttpHref(href), [href]);
+
+	const content = (
+		<>
+			{isPureContent && (
+				<>
+					{icon && iconPositon === 'pre' && icon}
+					{children}
+					{icon && iconPositon === 'post' && icon}
+				</>
+			)}
+
+			{!isPureContent && (
+				<span className="inline-flex items-center">
+					{icon && iconPositon === 'pre' && icon}
+					{children}
+					{icon && iconPositon === 'post' && icon}
+				</span>
+			)}
+		</>
+	);
 
 	if (isInternal) {
 		return (
@@ -108,21 +161,7 @@ export const Link: FC<LinkProps> = ({
 				tabIndex={tabIndex}
 				{...ariaAttributes}
 			>
-				{isPureContent && (
-					<>
-						{icon && iconPositon === 'pre' && icon}
-						{children}
-						{icon && iconPositon === 'post' && icon}
-					</>
-				)}
-
-				{!isPureContent && (
-					<span className="whitespace-nowrap">
-						{icon && iconPositon === 'pre' && icon}
-						{children}
-						{icon && iconPositon === 'post' && icon}
-					</span>
-				)}
+				{content}
 			</NextLink>
 		);
 	}
@@ -132,30 +171,31 @@ export const Link: FC<LinkProps> = ({
 	utmParams.append('utm_medium', 'link');
 	utmParams.append('utm_campaign', 'referral');
 
+	const { onClick, ...restAriaAttributes } = ariaAttributes;
+
 	return (
 		<a
 			className={classNames(
 				{
-					'transition group inline-flex items-center cursor-pointer': isUnstyled === false,
+					'transition group cursor-pointer': isUnstyled === false,
+					'inline-flex items-center': isFlex,
 					'transition-colors hover:text-sea-green-300': isStandalone,
 				},
 				className
 			)}
 			data-action={action}
-			rel="noopener noreferrer"
-			target="_blank"
-			href={`${href}?${utmParams.toString()}`}
+			rel={isHttp ? 'noopener noreferrer' : undefined}
+			target={isHttp ? '_blank' : undefined}
+			href={appendUtmParams(href, utmParams)}
 			title={title}
-			{...ariaAttributes}
+			tabIndex={tabIndex}
+			{...restAriaAttributes}
 			onClick={() => {
 				trackExternalLinkLeap(href, `${children}`);
+				onClick?.();
 			}}
 		>
-			<span className="whitespace-nowrap">
-				{icon && iconPositon === 'pre' && icon}
-				{children}
-				{icon && iconPositon === 'post' && icon}
-			</span>
+			{content}
 		</a>
 	);
 };
