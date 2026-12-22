@@ -1,6 +1,6 @@
 import { Ref, RefObject, useEffect } from 'react';
 
-export function useOnClickOutside(ref: RefObject<HTMLElement>, handler: (ev: Event) => void) {
+export function useOnClickOutside(ref: RefObject<HTMLElement | null>, handler: (ev: Event) => void) {
 	useEffect(
 		() => {
 			const listener = (event: Event) => {

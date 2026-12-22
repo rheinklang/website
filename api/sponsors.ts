@@ -2,9 +2,9 @@ import { ActiveSponsorsListDocument, ActiveSponsorsListQuery, client } from '../
 import { nonNullish } from '../utils/filter';
 
 export const getCurrentActiveSponsors = async () => {
-	const result = await client.query<ActiveSponsorsListQuery>({
+	const result = await client.query({
 		query: ActiveSponsorsListDocument,
 	});
 
-	return result.data.partnersCollection.filter(nonNullish);
+	return result.data!.partnersCollection.filter(nonNullish);
 };

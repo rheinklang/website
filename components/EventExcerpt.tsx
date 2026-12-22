@@ -4,7 +4,7 @@ import { Location } from '../graphql';
 import { Badge } from './Badge';
 import { Button } from './Button';
 import { Heading } from './Heading';
-import { StaticRoutes } from '../utils/routes';
+import { getEventHref } from '../utils/routes';
 import { useTranslation } from '../hooks/useTranslation';
 import { TinyCalendarIndicator } from './CalendarIndicator';
 
@@ -50,7 +50,7 @@ export const EventExcerpt: FC<EventExcerptProps> = ({ title, date, category, des
 						<Button
 							type="black"
 							link={{
-								href: `${StaticRoutes.EVENT_DETAIL}/${slug}`,
+								href: getEventHref({ slug, type: category, date }),
 								children: 'Details',
 								icon: <ArrowRightIcon className="inline ml-2 h-4" />,
 							}}

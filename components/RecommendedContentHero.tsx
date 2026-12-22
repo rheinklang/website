@@ -1,5 +1,5 @@
 import classNames from 'classnames';
-import { FC, useMemo } from 'react';
+import { FC, ReactElement, useMemo } from 'react';
 import { useTranslation } from '../hooks/useTranslation';
 import { Badge } from './Badge';
 import { CalendarIndicator } from './CalendarIndicator';
@@ -8,8 +8,8 @@ import { Heading } from './Heading';
 import { Link } from './Link';
 
 export interface RecommendedContentHeroProps {
-	title: string | JSX.Element;
-	text: (string | JSX.Element)[];
+	title: string | ReactElement;
+	text: (string | ReactElement)[];
 	label?: string;
 	link?: string;
 	date?: string;

@@ -1,9 +1,15 @@
-import { client, MarketingBannerDocument, MarketingBannerQuery } from '../graphql';
+import { client, MarketingBannerDocument } from '../graphql';
 
 export const getMarketingBanner = async () => {
-	const result = await client.query<MarketingBannerQuery>({
+	const result = await client.query({
 		query: MarketingBannerDocument,
 	});
 
-	return result.data.marketingBannerSingleton || undefined;
+	const banner = result.data?.marketingBannerSingleton;
+
+	if (!banner || !banner.isEnabled) {
+		return null;
+	}
+
+	return banner;
 };

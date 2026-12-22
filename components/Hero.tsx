@@ -1,5 +1,5 @@
 import classNames from 'classnames';
-import type { FC } from 'react';
+import type { FC, ReactElement } from 'react';
 import { Breakpoint, COCKPIT_IMAGER_URL, getCockpitImagerParams } from '../utils/images';
 import { Badge } from './Badge';
 import { Button, ButtonProps } from './Button';
@@ -8,8 +8,8 @@ import { Heading } from './Heading';
 import { Image } from './Image';
 
 export interface HeroProps {
-	title: string | JSX.Element;
-	text: (string | JSX.Element)[];
+	title: string | ReactElement;
+	text: (string | ReactElement)[];
 	image?: string | null;
 	badge?: string;
 	primaryCta?: ButtonProps | null;

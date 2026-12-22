@@ -15,22 +15,22 @@ import { nonNullish } from '../utils/filter';
 import { compileStringTemplate } from '../utils/templating';
 
 export const getDefaultSeo = async () => {
-	const result = await client.query<SeoDefaultValuesQuery>({
+	const result = await client.query({
 		query: SeoDefaultValuesDocument,
 	});
 
-	return result.data.seoCollection.filter(nonNullish)[0];
+	return result.data!.seoCollection.filter(nonNullish)[0];
 };
 
 export const getSeoForPageId = async (pageId: string) => {
-	const result = await client.query<SeoWithFilterQuery>({
+	const result = await client.query({
 		query: SeoWithFilterDocument,
 		variables: {
 			filter: { id: pageId },
 		},
 	});
 
-	return result.data.seoCollection.filter(nonNullish)[0];
+	return result.data!.seoCollection.filter(nonNullish)[0];
 };
 
 export interface SeoMetaData {
@@ -51,7 +51,7 @@ export const getSeoMetaData = async (
 	variables: Record<string, string | undefined> = {},
 	translations: Record<string, string> = {}
 ): Promise<SeoMetaData> => {
-	const result = await client.query<SeoMetaDataQuery>({
+	const result = await client.query({
 		query: SeoMetaDataDocument,
 		variables: {
 			filter: { id: pageId },
@@ -83,8 +83,8 @@ export const getSeoMetaData = async (
 		}
 	}
 
-	const defaults = result.data.defaults[0];
-	const specific = result.data.specific[0] || ({} as typeof defaults);
+	const defaults = result.data!.defaults[0];
+	const specific = result.data!.specific[0] || ({} as typeof defaults);
 
 	const data: SeoMetaData = {
 		title: specific?.title || defaults?.title || '',

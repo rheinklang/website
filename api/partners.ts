@@ -9,11 +9,11 @@ import {
 import { nonNullish } from '../utils/filter';
 
 export const getPartners = async () => {
-	const result = await client.query<PartnerOverviewQuery>({
+	const result = await client.query({
 		query: PartnerOverviewDocument,
 	});
 
-	return result.data.partnersCollection.filter(nonNullish);
+	return result.data!.partnersCollection.filter(nonNullish);
 };
 
 export const sortPartners = (partners: Awaited<ReturnType<typeof getPartners>>) => {
@@ -37,11 +37,11 @@ export const getLevelClusteredPartners = async () => {
 };
 
 export const getPartnerHallOfFame = async () => {
-	const result = await client.query<InactivePartnerOverviewQuery>({
+	const result = await client.query({
 		query: InactivePartnerOverviewDocument,
 	});
 
-	return result.data.partnersCollection.filter(nonNullish);
+	return result.data!.partnersCollection.filter(nonNullish);
 };
 
 export const getInactivePartners = (partners: Awaited<ReturnType<typeof getPartners>>) => {

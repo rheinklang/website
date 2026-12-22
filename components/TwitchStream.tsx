@@ -1,7 +1,8 @@
 'use client';
 
+import { useQuery } from '@apollo/client/react';
 import { FC, useMemo } from 'react';
-import { useCurrentLiveStreamQuery } from '../graphql';
+import { CurrentLiveStreamDocument } from '../graphql';
 import { useTranslation } from '../hooks/useTranslation';
 import { getTwitchPlayerUrl } from '../utils/twitch';
 import { ContentConstraint } from './ContentConstraint';
@@ -15,7 +16,7 @@ export interface TwitchStreamProps {}
 
 export const TwitchStream: FC<TwitchStreamProps> = () => {
 	const translate = useTranslation();
-	const { data, loading, error } = useCurrentLiveStreamQuery();
+	const { data, loading, error } = useQuery(CurrentLiveStreamDocument);
 
 	const twitchAccount = useMemo(
 		() => (data ? data.livestreamConfigurationSingleton.twitchAccount : undefined),
@@ -33,7 +34,7 @@ export const TwitchStream: FC<TwitchStreamProps> = () => {
 				<div
 					className={
 						!loading && url && data && data.livestreamConfigurationSingleton.isEnabled
-							? 'aspect-w-16 aspect-h-9'
+							? 'aspect-video'
 							: 'min-h-[50vh]'
 					}
 				>

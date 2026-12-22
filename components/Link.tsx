@@ -1,4 +1,4 @@
-import { AriaAttributes, FC, HTMLAttributes, PropsWithChildren, useMemo } from 'react';
+import { AriaAttributes, FC, HTMLAttributes, PropsWithChildren, ReactElement, useMemo } from 'react';
 import NextLink from 'next/link';
 import classNames from 'classnames';
 import { DEFAULT_EXTERNAL_CAMPAIGNER_PARAMS } from '../utils/campaigner';
@@ -8,7 +8,7 @@ export type LinkProps = PropsWithChildren<{
 	href: string;
 	title?: string;
 	className?: string;
-	icon?: JSX.Element;
+	icon?: ReactElement;
 	iconPositon?: 'pre' | 'post';
 	tabIndex?: number;
 	action?: string;
@@ -49,10 +49,8 @@ export const RawLink: FC<RawLinkProps> = ({
 
 	if (isInternal) {
 		return (
-			<NextLink legacyBehavior href={href}>
-				<a className={className} title={title} {...nativeHtmlAttributes}>
-					{children}
-				</a>
+			<NextLink href={href} className={className} title={title} {...nativeHtmlAttributes}>
+				{children}
 			</NextLink>
 		);
 	}
@@ -96,36 +94,35 @@ export const Link: FC<LinkProps> = ({
 
 	if (isInternal) {
 		return (
-			<NextLink legacyBehavior href={href}>
-				<a
-					className={classNames(
-						{
-							'transition group cursor-pointer': isUnstyled === false,
-							'inline-flex items-center': isFlex,
-							'transition-colors hover:text-sea-green-300': isStandalone,
-						},
-						className
-					)}
-					title={title}
-					tabIndex={tabIndex}
-					{...ariaAttributes}
-				>
-					{isPureContent && (
-						<>
-							{icon && iconPositon === 'pre' && icon}
-							{children}
-							{icon && iconPositon === 'post' && icon}
-						</>
-					)}
+			<NextLink
+				href={href}
+				className={classNames(
+					{
+						'transition group cursor-pointer': isUnstyled === false,
+						'inline-flex items-center': isFlex,
+						'transition-colors hover:text-sea-green-300': isStandalone,
+					},
+					className
+				)}
+				title={title}
+				tabIndex={tabIndex}
+				{...ariaAttributes}
+			>
+				{isPureContent && (
+					<>
+						{icon && iconPositon === 'pre' && icon}
+						{children}
+						{icon && iconPositon === 'post' && icon}
+					</>
+				)}
 
-					{!isPureContent && (
-						<span className="whitespace-nowrap">
-							{icon && iconPositon === 'pre' && icon}
-							{children}
-							{icon && iconPositon === 'post' && icon}
-						</span>
-					)}
-				</a>
+				{!isPureContent && (
+					<span className="whitespace-nowrap">
+						{icon && iconPositon === 'pre' && icon}
+						{children}
+						{icon && iconPositon === 'post' && icon}
+					</span>
+				)}
 			</NextLink>
 		);
 	}

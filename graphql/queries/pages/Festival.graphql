@@ -8,6 +8,11 @@ query FestivalOverviewQuery {
 	festivalsCollection {
 		year
 		title
+		introduction
+		date
+		endDate
+		isCanceled
+		ticketingUrl
 		previewImage {
 			path
 		}

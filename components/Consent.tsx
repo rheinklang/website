@@ -1,7 +1,7 @@
 import { CogIcon } from '@heroicons/react/24/outline';
 import classNames from 'classnames';
 import Cookies from 'js-cookie';
-import { FC, useCallback, useEffect, useState } from 'react';
+import { FC, useCallback, useState, useSyncExternalStore } from 'react';
 import { useCookie } from '../hooks/useCookie';
 import { useTranslation } from '../hooks/useTranslation';
 import { CookieConsents, CookieValues } from '../utils/cookies';
@@ -22,30 +22,31 @@ export interface ConsentProps {
 	variant?: 'dark' | 'light';
 }
 
+const emptySubscribe = () => () => {};
+
 export const Consent: FC<ConsentProps> = ({ variant }) => {
 	const translate = useTranslation();
+	const isHydrated = useSyncExternalStore(
+		emptySubscribe,
+		() => true,
+		() => false
+	);
 	const [isOpen, setIsOpen] = useState<boolean>(false);
-	const [isVisible, setIsVisible] = useState<boolean>(false);
+	const [isDismissed, setIsDismissed] = useState<boolean>(false);
 	const { value, setCookie } = useCookie<boolean>(CookieConsents.CONSENTED, undefined, {
 		expires: 365,
 	});
 
 	const handleConsented = useCallback(() => {
 		setCookie(CookieValues.TRUE);
-		setIsVisible(false);
+		setIsDismissed(true);
 	}, [setCookie]);
 
 	const handleSetIsOpen = useCallback((nextOpenState: boolean) => {
 		setIsOpen(nextOpenState);
 	}, []);
 
-	useEffect(() => {
-		if (value === undefined) {
-			setIsVisible(true);
-		}
-	}, [value]);
-
-	if (!isVisible) {
+	if (!isHydrated || isDismissed || value !== undefined) {
 		return null;
 	}
 

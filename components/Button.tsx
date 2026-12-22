@@ -1,4 +1,4 @@
-import type { EventHandler, FC, MouseEvent, PropsWithChildren } from 'react';
+import type { EventHandler, FC, MouseEvent, PropsWithChildren, ReactElement } from 'react';
 import classNames from 'classnames';
 import { Link, LinkProps } from './Link';
 import { ArrowPathIcon } from '@heroicons/react/24/outline';
@@ -7,7 +7,7 @@ export type ButtonType = 'primary' | 'secondary' | 'black' | 'danger';
 
 export interface ButtonProps extends PropsWithChildren {
 	type?: ButtonType;
-	icon?: JSX.Element;
+	icon?: ReactElement;
 	id?: string;
 	iconPosition?: 'pre' | 'post';
 	link?: LinkProps;
@@ -56,7 +56,6 @@ export const Button: FC<ButtonProps> = ({
 				}
 			}}
 		>
-			{/* eslint-disable-next-line react/no-children-prop */}
 			{link && (
 				<Link
 					tabIndex={-1}

@@ -13,7 +13,7 @@ export const getPaginatedArticles = async (page: number, amountToLoad: number) =
 	const limit = amountToLoad * 2; /* workaround to get enough articles */
 	const skip = (page - 1) * amountToLoad; // we want to start at 0, not 1
 
-	const result = await client.query<ArticlesQuery>({
+	const result = await client.query({
 		query: ArticlesDocument,
 		variables: {
 			limit,
@@ -22,24 +22,24 @@ export const getPaginatedArticles = async (page: number, amountToLoad: number) =
 		},
 	});
 
-	return result.data.articlesCollection.filter(nonNullish).slice(0, amountToLoad);
+	return result.data!.articlesCollection.filter(nonNullish).slice(0, amountToLoad);
 };
 
 export const getAllArticleSlugs = async () => {
-	const result = await client.query<AllArticleSlugsQuery>({
+	const result = await client.query({
 		query: AllArticleSlugsDocument,
 	});
 
-	return result.data.articlesCollection.filter(nonNullish).map((article) => article.slug);
+	return result.data!.articlesCollection.filter(nonNullish).map((article) => article.slug);
 };
 
 export const getArticleBySlug = async (slug: string) => {
-	const result = await client.query<ArticleByFilterQuery>({
+	const result = await client.query({
 		query: ArticleByFilterDocument,
 		variables: {
 			filter: { slug },
 		},
 	});
 
-	return result.data.articlesCollection.filter(nonNullish)[0];
+	return result.data!.articlesCollection.filter(nonNullish)[0];
 };

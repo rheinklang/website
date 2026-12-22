@@ -2,18 +2,12 @@ import { FC, useCallback, useEffect, useState } from 'react';
 import {
 	ArrowRightIcon,
 	BriefcaseIcon,
-	CalendarIcon,
-	FlagIcon,
 	InboxIcon,
-	BoltIcon,
 	Bars3Icon,
 	MusicalNoteIcon,
 	NewspaperIcon,
-	SunIcon,
 	LifebuoyIcon,
 	UserGroupIcon,
-	UsersIcon,
-	VideoCameraIcon,
 	XMarkIcon,
 	ChatBubbleLeftRightIcon,
 } from '@heroicons/react/24/outline';
@@ -23,7 +17,6 @@ import { MainNavigationItem, MainNavigationItemProps } from './MainNavigationIte
 import { useTranslation } from '../hooks/useTranslation';
 import type { ContentProviderProps } from './utils/ContentProvider';
 import { StaticRoutes } from '../utils/routes';
-import { EventType } from '../graphql';
 
 const getMainNavigationTree = (
 	translate: ReturnType<typeof useTranslation>,
@@ -36,35 +29,6 @@ const getMainNavigationTree = (
 	{
 		title: translate('navigation.events.title'),
 		href: StaticRoutes.EVENTS,
-		expansion: {
-			items: [
-				{
-					title: translate('navigation.events.daydances'),
-					href: `${StaticRoutes.EVENT_CATEGORY}/${EventType.Daydance}`,
-					icon: SunIcon,
-				},
-				{
-					title: translate('navigation.events.cooperations'),
-					href: `${StaticRoutes.EVENT_CATEGORY}/${EventType.Cooperation}`,
-					icon: UsersIcon,
-				},
-				{
-					title: translate('navigation.events.showcases'),
-					href: `${StaticRoutes.EVENT_CATEGORY}/${EventType.Showcase}`,
-					icon: BoltIcon,
-				},
-				{
-					title: translate('navigation.events.livestream'),
-					href: StaticRoutes.LIVESTREAM,
-					icon: VideoCameraIcon,
-				},
-				{
-					title: translate('navigation.events.timeline'),
-					href: StaticRoutes.EVENT_TIMELINE,
-					icon: CalendarIcon,
-				},
-			],
-		},
 	},
 	{
 		title: translate('navigation.blog.title'),
