@@ -1,6 +1,9 @@
 'use client';
 
-import { FC, useEffect, useMemo, useRef } from 'react';
+import { FC, useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
+
+const noopSubscribe = () => () => {};
+const CLIENT_PAGE_SEED = typeof window !== 'undefined' ? Math.floor(Math.random() * 900000) + 100000 : 0;
 
 function mulberry32(a: number): () => number {
 	return function () {
@@ -109,16 +112,17 @@ interface PrismLayerMeta {
 }
 
 function buildPrismCascadeGeometry(seed: number) {
-	const slant = 0.16;
-	const glitchAmt = 0.44;
-	const abstractAmt = 0.48;
-	const echoCount = 8;
+	const rng = mulberry32(seed * 89 + 17);
+	const slant = 0.13 + rng() * 0.06;
+	const glitchAmt = 0.32 + rng() * 0.32;
+	const abstractAmt = 0.34 + rng() * 0.34;
+	const echoCount = 6 + Math.floor(rng() * 5);
 	const span = 276;
 	const rx0 = (VIEW_SIZE - span) / 2;
 	const ry0 = (VIEW_SIZE - span) / 2;
-	const rng = mulberry32(seed * 89 + 17);
 
-	const baseAngle = 0.62 + (rng() - 0.5) * 0.25;
+	const quadrantAngles = [0.6, 2.54, -0.6, -2.54];
+	const baseAngle = quadrantAngles[Math.floor(rng() * quadrantAngles.length)] + (rng() - 0.5) * 0.28;
 	const baseSpread = span * (0.14 + abstractAmt * 0.26);
 	const stepX = (Math.cos(baseAngle) * baseSpread) / echoCount;
 	const stepY = (Math.sin(baseAngle) * baseSpread) / echoCount;
@@ -153,12 +157,16 @@ function buildPrismCascadeGeometry(seed: number) {
 	}
 
 	const frontRng = mulberry32(seed * 89 + 41);
-	const sliceCount = 12;
+	const sliceCount = 11 + Math.floor(frontRng() * 3);
+	const accentIdxTop = 1 + Math.floor(frontRng() * 3);
+	const accentIdxBot = Math.min(sliceCount - 2, 6 + Math.floor(frontRng() * 4));
+	const accentDirTop = frontRng() > 0.5 ? 1 : -1;
+
 	const weights: number[] = [];
 	let wSum = 0;
 	for (let i = 0; i < sliceCount; i++) {
-		const isThinTear = i === 2 || i === 8 || frontRng() < 0.3;
-		const wt = isThinTear ? 0.34 + frontRng() * 0.22 : 1.25 + frontRng() * 1.4;
+		const isThinTear = i === accentIdxTop || i === accentIdxBot || frontRng() < 0.3;
+		const wt = isThinTear ? 0.32 + frontRng() * 0.24 : 1.25 + frontRng() * 1.4;
 		weights.push(wt);
 		wSum += wt;
 	}
@@ -177,9 +185,9 @@ function buildPrismCascadeGeometry(seed: number) {
 		curY = yBot;
 
 		const rTear = frontRng();
-		const rDir = i === 2 ? 1 : i === 8 ? -1 : frontRng() > 0.5 ? 1 : -1;
+		const rDir = i === accentIdxTop ? accentDirTop : i === accentIdxBot ? -accentDirTop : frontRng() > 0.5 ? 1 : -1;
 		const rMag = frontRng();
-		const isAccent = i === 2 || i === 8;
+		const isAccent = i === accentIdxTop || i === accentIdxBot;
 		const isGlitchBand = isAccent || rTear < 0.24;
 		const shiftPx = isGlitchBand ? rDir * (0.06 + rMag * 0.14) * glitchAmt * span * 0.5 : 0;
 		const gap = isGlitchBand ? Math.min(h * 0.18, 2.2) : -0.35;
@@ -216,6 +224,7 @@ export interface PrismCascadeArtworkProps {
 	variant?: 'dark' | 'light' | 'petrol';
 	animate?: boolean;
 	seed?: number;
+	randomize?: boolean;
 }
 
 /**
@@ -227,11 +236,23 @@ export const PrismCascadeArtwork: FC<PrismCascadeArtworkProps> = ({
 	variant = 'petrol',
 	animate = true,
 	seed = 20272,
+	randomize = true,
 }) => {
-	const geom = useMemo(() => buildPrismCascadeGeometry(seed), [seed]);
+	const activeSeed = useSyncExternalStore(
+		noopSubscribe,
+		() => (randomize ? (CLIENT_PAGE_SEED ^ seed) >>> 0 : seed),
+		() => seed
+	);
+
+	const geom = useMemo(() => buildPrismCascadeGeometry(activeSeed), [activeSeed]);
 	const svgRef = useRef<SVGSVGElement | null>(null);
 	const layerRefs = useRef<(SVGGElement | null)[]>([]);
 	const railRefs = useRef<(SVGLineElement | null)[]>([]);
+
+	useEffect(() => {
+		layerRefs.current.length = geom.layers.length;
+		railRefs.current.length = geom.railAnchors.length;
+	}, [geom.layers.length, geom.railAnchors.length]);
 
 	useEffect(() => {
 		if (!animate || typeof window === 'undefined') return;
